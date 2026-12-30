@@ -1,0 +1,610 @@
+{
+  "name": "pinpoint-ai-navigation",
+  "displayName": "Pinpoint – AI Code Navigation",
+  "description": "%description%",
+  "publisher": "tonewworld",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./out/extension.js",
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "navigation",
+    "go to definition",
+    "references",
+    "AI",
+    "lua",
+    "python",
+    "typescript",
+    "C#",
+    "C++"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc && node scripts/assets.mjs",
+    "check": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "test:host": "npm run build && bash scripts/smoke.sh",
+    "package": "npm run build && node scripts/package.mjs",
+    "format": "prettier --write 'src/**/*.ts' 'test/*.cjs' 'scripts/*.mjs'",
+    "benchmark": "npm run build && node scripts/benchmark.mjs",
+    "memory": "npm run build && node --expose-gc scripts/memory.mjs",
+    "verify": "python3 scripts/verify-vsix.py",
+    "test:vsix": "bash scripts/test-vsix.sh"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.11",
+    "@types/vscode": "1.100.0",
+    "@vscode/vsce": "4.1.1",
+    "prettier": "3.10.3",
+    "tree-sitter-c": "0.24.1",
+    "tree-sitter-c-sharp": "0.25.1",
+    "tree-sitter-cpp": "0.23.4",
+    "tree-sitter-javascript": "0.25.0",
+    "tree-sitter-python": "0.25.0",
+    "tree-sitter-typescript": "0.23.2",
+    "typescript": "5.9.3",
+    "web-tree-sitter": "0.27.3"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "11.0.31"
+    }
+  },
+  "icon": "resources/icon.png",
+  "activationEvents": [
+    "onLanguage:lua",
+    "onLanguage:python",
+    "onLanguage:csharp",
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact",
+    "onLanguage:c",
+    "onLanguage:cpp"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "pinpoint.navigate",
+        "title": "%command.navigate%",
+        "category": "Pinpoint",
+        "enablement": "resourceScheme == file && editorLangId in pinpoint.activeLanguages"
+      },
+      {
+        "command": "pinpoint.definition",
+        "title": "%command.definition%",
+        "category": "Pinpoint",
+        "enablement": "resourceScheme == file && editorLangId in pinpoint.activeLanguages"
+      },
+      {
+        "command": "pinpoint.references",
+        "title": "%command.references%",
+        "category": "Pinpoint",
+        "enablement": "resourceScheme == file && editorLangId in pinpoint.activeLanguages"
+      },
+      {
+        "command": "pinpoint.preview",
+        "title": "%command.preview%",
+        "category": "Pinpoint",
+        "enablement": "resourceScheme == file && editorLangId in pinpoint.activeLanguages"
+      },
+      {
+        "command": "pinpoint.languages",
+        "title": "%command.languages%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.mouse",
+        "title": "%command.mouse%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.model",
+        "title": "%command.model%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.setApiKey",
+        "title": "%command.setApiKey%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.deleteApiKey",
+        "title": "%command.deleteApiKey%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.semantics",
+        "title": "%command.semantics%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.clearCache",
+        "title": "%command.clearCache%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.cacheInfo",
+        "title": "%command.cacheInfo%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.resetConsent",
+        "title": "%command.resetConsent%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.cancel",
+        "title": "%command.cancel%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.log",
+        "title": "%command.log%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.shortcuts",
+        "title": "%command.shortcuts%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.settings",
+        "title": "%command.settings%",
+        "category": "Pinpoint"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "pinpoint.navigate",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "resourceScheme == file && editorLangId in pinpoint.activeLanguages && editorTextFocus && !isInEmbeddedEditor && !inSnippetMode && config.pinpoint.smartShortcut"
+      },
+      {
+        "command": "pinpoint.definition",
+        "key": "f12",
+        "when": "resourceScheme == file && editorLangId in pinpoint.activeLanguages && editorTextFocus && !isInEmbeddedEditor && !inSnippetMode && config.pinpoint.useF12"
+      },
+      {
+        "command": "pinpoint.references",
+        "key": "shift+f12",
+        "when": "resourceScheme == file && editorLangId in pinpoint.activeLanguages && editorTextFocus && !isInEmbeddedEditor && !inSnippetMode && config.pinpoint.useF12"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "pinpoint.actions",
+        "label": "Pinpoint"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "pinpoint.actions",
+          "group": "navigation@9",
+          "when": "resourceScheme == file && editorLangId in pinpoint.activeLanguages"
+        }
+      ],
+      "pinpoint.actions": [
+        {
+          "command": "pinpoint.navigate",
+          "group": "navigation@1"
+        },
+        {
+          "command": "pinpoint.definition",
+          "group": "navigation@2"
+        },
+        {
+          "command": "pinpoint.references",
+          "group": "navigation@3"
+        },
+        {
+          "command": "pinpoint.preview",
+          "group": "navigation@4"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Pinpoint",
+      "properties": {
+        "pinpoint.languages": {
+          "type": "array",
+          "default": [
+            "lua",
+            "python",
+            "csharp",
+            "javascript",
+            "javascriptreact",
+            "typescript",
+            "typescriptreact",
+            "c",
+            "cpp"
+          ],
+          "scope": "window",
+          "description": "%config.languages%",
+          "items": {
+            "type": "string",
+            "enum": [
+              "lua",
+              "python",
+              "csharp",
+              "javascript",
+              "javascriptreact",
+              "typescript",
+              "typescriptreact",
+              "c",
+              "cpp"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "pinpoint.preferLuaPinpoint": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "%config.preferLuaPinpoint%"
+        },
+        "pinpoint.smartShortcut": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "%config.smartShortcut%"
+        },
+        "pinpoint.useF12": {
+          "type": "boolean",
+          "default": false,
+          "scope": "window",
+          "description": "%config.useF12%"
+        },
+        "pinpoint.mouseLanguages": {
+          "type": "array",
+          "default": [
+            "lua"
+          ],
+          "scope": "window",
+          "description": "%config.mouseLanguages%",
+          "items": {
+            "type": "string",
+            "enum": [
+              "lua",
+              "python",
+              "csharp",
+              "javascript",
+              "javascriptreact",
+              "typescript",
+              "typescriptreact",
+              "c",
+              "cpp"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "pinpoint.hover": {
+          "type": "boolean",
+          "default": true,
+          "scope": "machine",
+          "description": "%config.hover%"
+        },
+        "pinpoint.provider": {
+          "type": "string",
+          "default": "magpie",
+          "scope": "machine",
+          "description": "%config.provider%",
+          "enum": [
+            "magpie",
+            "codex",
+            "deepseek",
+            "compatible"
+          ]
+        },
+        "pinpoint.magpieBaseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:3425/v1",
+          "scope": "machine",
+          "description": "%config.magpieBaseUrl%"
+        },
+        "pinpoint.magpieModel": {
+          "type": "string",
+          "default": "deepseek-flash",
+          "scope": "machine",
+          "description": "%config.magpieModel%"
+        },
+        "pinpoint.externalBaseUrl": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%config.externalBaseUrl%"
+        },
+        "pinpoint.externalModel": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%config.externalModel%"
+        },
+        "pinpoint.deepseekModel": {
+          "type": "string",
+          "default": "deepseek-flash",
+          "scope": "machine",
+          "description": "%config.deepseekModel%"
+        },
+        "pinpoint.model": {
+          "type": "string",
+          "default": "gpt-6-luna",
+          "scope": "machine",
+          "description": "%config.model%"
+        },
+        "pinpoint.codexPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%config.codexPath%"
+        },
+        "pinpoint.ripgrepPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%config.ripgrepPath%"
+        },
+        "pinpoint.effort": {
+          "type": "string",
+          "default": "medium",
+          "scope": "machine",
+          "description": "%config.effort%",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ]
+        },
+        "pinpoint.confidenceThreshold": {
+          "type": "integer",
+          "default": 85,
+          "scope": "machine",
+          "description": "%config.confidenceThreshold%",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "pinpoint.timeoutMs": {
+          "type": "integer",
+          "default": 30000,
+          "scope": "machine",
+          "description": "%config.timeoutMs%",
+          "minimum": 1000,
+          "maximum": 120000
+        },
+        "pinpoint.maxFiles": {
+          "type": "integer",
+          "default": 160,
+          "scope": "machine",
+          "description": "%config.maxFiles%",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "pinpoint.maxBatches": {
+          "type": "integer",
+          "default": 3,
+          "scope": "machine",
+          "description": "%config.maxBatches%",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "pinpoint.cache": {
+          "type": "boolean",
+          "default": true,
+          "scope": "machine",
+          "description": "%config.cache%"
+        },
+        "pinpoint.cacheDays": {
+          "type": "integer",
+          "default": 30,
+          "scope": "machine",
+          "description": "%config.cacheDays%",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "pinpoint.sourceRoots": {
+          "type": "array",
+          "default": [],
+          "scope": "resource",
+          "description": "%config.sourceRoots%",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 16
+        },
+        "pinpoint.exclude": {
+          "type": "array",
+          "default": [],
+          "scope": "resource",
+          "description": "%config.exclude%",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 64
+        },
+        "pinpoint.projectSemanticsEnabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "%config.projectSemanticsEnabled%"
+        },
+        "pinpoint.projectSemantics": {
+          "type": "array",
+          "default": [],
+          "scope": "resource",
+          "description": "%config.projectSemantics%",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "prompt"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "file"
+                ]
+              },
+              {
+                "required": [
+                  "symbols"
+                ]
+              },
+              {
+                "required": [
+                  "line"
+                ]
+              },
+              {
+                "required": [
+                  "receiver"
+                ]
+              },
+              {
+                "required": [
+                  "context"
+                ]
+              },
+              {
+                "required": [
+                  "candidates"
+                ]
+              }
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "languages": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "lua",
+                    "python",
+                    "csharp",
+                    "javascript",
+                    "javascriptreact",
+                    "typescript",
+                    "typescriptreact",
+                    "c",
+                    "cpp"
+                  ]
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              },
+              "mode": {
+                "enum": [
+                  "both",
+                  "references",
+                  "definition"
+                ]
+              },
+              "file": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "symbols": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "minItems": 1,
+                "maxItems": 16
+              },
+              "line": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "minItems": 1,
+                "maxItems": 16
+              },
+              "receiver": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "minItems": 1,
+                "maxItems": 16
+              },
+              "context": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "minItems": 1,
+                "maxItems": 16
+              },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "minItems": 1,
+                "maxItems": 16
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 768
+              },
+              "stop": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "files": [
+    "out/**",
+    "resources/icon.png",
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "PRIVACY.md",
+    "package.nls*.json"
+  ]
+}
