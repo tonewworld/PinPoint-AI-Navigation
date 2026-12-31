@@ -91,6 +91,44 @@ async function run() {
     const shortcut = extension.packageJSON.contributes.keybindings.find((k) => k.mac === 'cmd+enter');
     assert.equal(shortcut.command, 'pinpoint.navigate');
     if (first) {
+      const { migrationPlan, applyMigration } = require(
+        path.join(extension.extensionPath, 'out/host/migration.js'),
+      );
+      const draft = migrationPlan();
+      assert.ok(draft.some((c) => c.key === 'languagePaths'));
+      assert.ok(draft.some((c) => c.key === 'projectSemantics'));
+      assert.ok(draft.some((c) => c.key === 'crossFolderLanguages'));
+      assert.deepEqual(draft, migrationPlan());
+      await applyMigration(draft);
+      assert.deepEqual(migrationPlan(), [], 'repeat import should not change existing settings');
+      const imported = vscode.workspace.getConfiguration('pinpoint');
+      assert.deepEqual(imported.get('crossFolderLanguages'), ['lua']);
+      assert.deepEqual(imported.get('f12Languages'), ['lua']);
+      assert.equal(imported.get('magpieModel'), 'test-model');
+      assert.deepEqual(imported.get('projectSemantics')[0].languages, ['lua']);
+      assert.equal(imported.get('projectSemantics')[0].profile, 'dataModel');
+      const outside = await at('Import.lua', 'checksum');
+      const jump = await cmd('luaPinpoint.navigate');
+      assert.equal(jump.mode, 'definition');
+      assert.equal(jump.stats.total, 1);
+      assert.equal(jump.stats.sent, 0);
+      assert.equal(
+        jump.targets[0].file,
+        path.join(vscode.workspace.workspaceFolders[1].uri.fsPath, 'src', 'Library.lua'),
+      );
+      assert.match(await hover(outside.doc, outside.pos), /Verify payload/);
+      const goBack = await at('Import.lua', 'checksum');
+      assert.equal((await runCmd('navigate')).cache, 'memory');
+      assert.match(await hover(goBack.doc, goBack.pos), /Verify payload/);
+      await at('Import.lua', 'checksum');
+      await vscode.workspace
+        .getConfiguration('pinpoint')
+        .update('crossFolderLanguages', [], vscode.ConfigurationTarget.Workspace);
+      assert.equal((await runCmd('navigate')).targets.length, 0);
+      assert.equal(await hover(outside.doc, outside.pos), '');
+      await vscode.workspace
+        .getConfiguration('pinpoint')
+        .update('crossFolderLanguages', ['lua'], vscode.ConfigurationTarget.Workspace);
       await config('provider', 'compatible');
       for (const ext of ['py', 'js', 'jsx', 'ts', 'tsx', 'c', 'cpp']) {
         const { editor, doc } = await at('Demo.' + ext, 'total', 1);
@@ -137,9 +175,16 @@ async function run() {
       await once(server, 'listening');
       await config('magpieBaseUrl', 'http://127.0.0.1:' + server.address().port + '/v1');
       await config('provider', 'magpie');
-      await config('projectSemantics', [
-        { languages: ['csharp'], symbols: ['Paint'], prompt: 'Sample preference for {symbol}' },
-      ]);
+      await vscode.workspace
+        .getConfiguration('pinpoint')
+        .update(
+          'projectSemantics',
+          [
+            ...imported.get('projectSemantics'),
+            { languages: ['csharp'], symbols: ['Paint'], prompt: 'Sample preference for {symbol}' },
+          ],
+          vscode.ConfigurationTarget.Workspace,
+        );
       await config('mouseLanguages', ['lua', 'csharp']);
     }
     const caller = await at('Window.cs', 'Paint');

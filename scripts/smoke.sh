@@ -11,10 +11,23 @@ fi
 work=$(mktemp -d "/tmp/pinpoint-host.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/user/User" "$work/extensions" "$work/source" "$work/second"
-echo '{"folders":[{"path":"source"},{"path":"second"}]}' > "$work/test.code-workspace"
-echo '{"git.enabled":false,"workbench.startupEditor":"none","telemetry.telemetryLevel":"off","extensions.autoUpdate":false,"update.mode":"none","chat.disableAIFeatures":true}' > "$work/user/User/settings.json"
+cat > "$work/test.code-workspace" <<'EOF'
+{"folders":[{"path":"source"},{"path":"second","name":"Library"}],"settings":{
+  "luaPinpoint.projectSemanticsEnabled":true,
+  "luaPinpoint.projectSemantics":[{"profile":"dataModel","mode":"references","line":["function "],"prompt":"Match the owning module."}]
+}}
+EOF
+cat > "$work/user/User/settings.json" <<'EOF'
+{"git.enabled":false,"workbench.startupEditor":"none","telemetry.telemetryLevel":"off","extensions.autoUpdate":false,"update.mode":"none","chat.disableAIFeatures":true,
+ "luaPinpoint.sourceRoots":{"second":["src"]},"luaPinpoint.exclude":["fake"],"luaPinpoint.provider":"magpie","luaPinpoint.magpieModel":"test-model"}
+EOF
 cp test/fixtures/* "$work/source/"
 cp test/fixtures/House.cs "$work/second/Duplicate.cs"
+mkdir -p "$work/second/src/fake"
+printf '%s\n' 'local remote = require("Library")' 'remote:checksum()' > "$work/source/Import.lua"
+printf '%s\n' 'local Library = {}' '-- Verify payload' 'function Library:checksum() end' 'return Library' > "$work/second/src/Library.lua"
+cp "$work/second/src/Library.lua" "$work/second/src/fake/Library.lua"
+cp "$work/second/src/Library.lua" "$work/second/Library.lua"
 for stage in first second; do
   # The temporary profile contains only our fixed fixture workspace. No user settings are changed.
   # Launch Services keeps the new instance in the background. VS Code's

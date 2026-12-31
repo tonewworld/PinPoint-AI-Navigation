@@ -55,7 +55,7 @@ export class CodexCli implements ModelProvider {
       '-c',
       'approval_policy="never"',
       '-c',
-      'model_instructions_file=' + JSON.stringify(instructions(payload.mode)),
+      'model_instructions_file=' + JSON.stringify(instructions(payload)),
       '--model',
       this.profile.model,
       '--effort',

@@ -10,6 +10,7 @@ type Filter = (typeof filters)[number];
 type Segment = string | { prefix: string; suffix: string; name?: string };
 type Vars = Record<string, string>;
 interface Rule extends Partial<Record<Filter, string[]>> {
+  profile?: 'general' | 'dataModel';
   index: number;
   name?: string;
   enabled?: boolean;
@@ -20,12 +21,23 @@ interface Rule extends Partial<Record<Filter, string[]>> {
   stop?: boolean;
 }
 interface Hit {
+  profile?: Rule['profile'];
   index: number;
   name?: string;
   prompt: string;
 }
 
-const fields = new Set(['languages', 'name', 'enabled', 'mode', 'file', 'prompt', 'stop', ...filters]);
+const fields = new Set([
+  'languages',
+  'name',
+  'enabled',
+  'mode',
+  'file',
+  'prompt',
+  'stop',
+  'profile',
+  ...filters,
+]);
 const text = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max && !!v.trim();
 
 // Each segment has at most one wildcard or named capture. A single ** can
@@ -59,6 +71,7 @@ function parseRule(raw: Record<string, unknown>, index: number): Rule | undefine
     Array.isArray(raw) ||
     Object.keys(raw).some((k) => !fields.has(k)) ||
     !text(raw.prompt, MAX_PROMPT) ||
+    (raw.profile !== undefined && raw.profile !== 'general' && raw.profile !== 'dataModel') ||
     (raw.name !== undefined && !text(raw.name, 80)) ||
     (raw.mode !== undefined &&
       (typeof raw.mode !== 'string' || !['definition', 'references', 'both'].includes(raw.mode))) ||
@@ -99,6 +112,7 @@ export function compileRules(value: unknown, mode: string, language: string) {
     if (raw?.enabled === false) continue;
     const rule = parseRule(raw, i + 1);
     if (!rule) invalid.push(i + 1);
+    else if (rule.profile === 'dataModel' && language !== 'lua') continue;
     else if (rule.languages && !rule.languages.includes(language)) continue;
     else if (!rule.mode || rule.mode === 'both' || rule.mode === mode) rules.push(rule);
   }
@@ -214,7 +228,7 @@ export function matchRules(payload: Payload, rules: Rule[], cursor: { index: num
     if (!prompts.has(prompt)) {
       if (matches.length >= MAX_SELECTED) skipped++;
       else {
-        matches.push({ index: rule.index, name: rule.name, prompt });
+        matches.push({ index: rule.index, name: rule.name, profile: rule.profile, prompt });
         prompts.add(prompt);
       }
     }

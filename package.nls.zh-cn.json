@@ -42,5 +42,11 @@
   "config.sourceRoots": "当前工作区文件夹下的相对源码目录。留空搜索整个文件夹。",
   "config.exclude": "相对每个源码根排除的目录名，不使用通配符。",
   "config.projectSemanticsEnabled": "仅将匹配的项目规则附加到模型请求。",
-  "config.projectSemantics": "条件之间同时满足，同一列表内任一满足即可。仅在模型请求授权后发送匹配的提示，请勿填入机密。"
+  "config.projectSemantics": "条件之间同时满足，同一列表内任一满足即可。仅在模型请求授权后发送匹配的提示，请勿填入机密。",
+  "command.folders": "选择跨目录搜索的语言",
+  "command.importLuaPinpoint": "导入 Lua Pinpoint 设置",
+  "config.f12Languages": "全局 F12 开关关闭时，仅在这些语言使用 F12 和 Shift+F12。",
+  "config.crossFolderLanguages": "为所选语言搜索当前受信任工作区的所有本地文件夹。各目录保留自己的源码根与排除项。",
+  "config.languagePaths": "按语言设置路径。每种语言的 sourceRoots 以工作区文件夹的磁盘目录名为键，exclude 相对源码根。与目录设置取交集。",
+  "config.profile": "Lua 数据模型引用可用 dataModel。仅规则命中时选择内置提示词。"
 }

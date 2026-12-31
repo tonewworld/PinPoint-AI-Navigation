@@ -125,7 +125,7 @@ interface Saved extends Timed {
   digest: string;
   ids: number[];
 }
-export const cacheVersion = 1;
+export const cacheVersion = 2;
 export function queryKey(q: Query, model: string, threshold: number, rules: unknown) {
   return fingerprint([
     cacheVersion,
@@ -137,6 +137,7 @@ export function queryKey(q: Query, model: string, threshold: number, rules: unkn
     q.symbol,
     hash(q.text),
     q.roots,
+    q.boundaries,
     q.excluded,
     q.ignored,
     q.maxFiles,

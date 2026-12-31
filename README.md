@@ -1,56 +1,82 @@
-# Pinpoint · AI Code Navigation
+<p align="center">
+  <img src="resources/icon.png" width="76" alt="">
+</p>
+<h1 align="center">Pinpoint</h1>
+<p align="center">
+  <strong>One shortcut for definitions and references in VS Code.</strong><br>
+  Jump on demand across seven languages. No background index or resident language server.
+</p>
+<p align="center">
+  <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml"><img src="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml/badge.svg" alt="Verify Pinpoint"></a>
+  &nbsp; <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/README.zh-CN.md">简体中文</a> · <a href="#install">Install</a> · <a href="#moving-from-lua-pinpoint">Migrate from Lua</a> · <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/PRIVACY.md">Privacy</a>
+</p>
 
-Jump from a call to its definition. Run the same command on a declaration to see its uses. Pinpoint inspects source files when you ask, without maintaining a workspace index or a language server.
+[![A Lua call jumps to its definition in a second folder, reveals two calls and cached documentation. Pinpoint then selects the correct C# Paint method and reuses the result.](docs/media/pinpoint-demo.gif)](https://github.com/tonewworld/PinPoint-AI-Navigation/raw/refs/heads/main/docs/media/pinpoint-demo.mp4)
 
-Pinpoint supports **Lua, Python, C#, JavaScript, TypeScript, C and C++**, including JSX and TSX. It runs in VS Code desktop workspaces with local files and in compatible remote extension hosts. It leaves highlighting, completion, debugging and refactoring to your existing tools.
+<p align="center">
+  <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/raw/refs/heads/main/docs/media/pinpoint-demo.mp4"><strong>Watch or download the 22-second MP4</strong></a> · Lua and C# · Silent
+</p>
 
-## Start here
+Put the cursor on a call and press <kbd>⌘</kbd> <kbd>Enter</kbd> on macOS or <kbd>Ctrl</kbd> <kbd>Enter</kbd> on Windows and Linux. Press it again on the declaration to see who calls it. Click a reference to preview it, or double-click to open it.
 
-1. Install the VSIX using **Extensions → Install from VSIX…** in VS Code 1.100 or newer. Open a trusted folder.
-2. Place the caret on a local variable or parameter. Press **Cmd+Enter** on macOS or **Ctrl+Enter** on Windows and Linux. Local bindings work without credentials.
-3. For ambiguous queries, run **Pinpoint: Choose Provider and Model**. Your first outbound query asks for permission. Choose **Preview Only** to inspect the actual request data before deciding.
+Pinpoint resolves local bindings and proven links on your machine. For ambiguous matches, a model can choose from numbered candidates after you approve the request. Hovering over a cached symbol shows the signature and nearby comments without starting a search.
 
-Try it with a file named `sample.py`.
+**Lua · Python · C# · JavaScript · TypeScript · C · C++** &nbsp; Includes JSX and TSX. Keep your existing tools for syntax highlighting, completion, refactoring and debugging.
+
+## Install
+
+Use VS Code 1.100+ with a trusted, filesystem-backed workspace. If you have the VSIX, run **Extensions: Install from VSIX…**. To build from source, use Node.js 22.18+ or 24 and npm.
+
+```sh
+git clone https://github.com/tonewworld/PinPoint-AI-Navigation.git
+cd PinPoint-AI-Navigation
+npm ci
+npm run package
+code --install-extension dist/pinpoint-ai-navigation-0.2.0.vsix
+```
+
+**Try it without a model.** Save this as `sample.py`. Start on the first `count` to see its use, then on the second to jump back.
 
 ```python
 def increment(count):
     return count + 1
 ```
 
-Start on the first `count` for its reference list, then on the second for its definition. On a declaration, even a single reference opens in the native reference view. Select an entry to preview it. Open it with Enter or a double-click.
+## Moving from Lua Pinpoint
 
-## Control the editor integration
+1. In your usual workspace, run **Pinpoint: Import Lua Pinpoint Settings**. Review the destinations and confirm. You can run it again without duplicating the rules.
+2. Disable the older extension and reload the window. While both are enabled, Lua Pinpoint handles Lua by default.
+3. Run **Pinpoint: Preview Request and Project Rules** on an ambiguous call. Check the candidates and conventions before allowing a provider to see them.
 
-| Command or setting | Behavior |
+The importer keeps existing Pinpoint values, merges rules at their original settings level and limits imported rules, search paths and F12 bindings to Lua. In a multi-root workspace it offers Lua search across folders. Existing Lua navigation command IDs continue to work when the old extension is absent. Original settings are left in place. Secrets, permissions and cached results stay separate.
+
+## Choose a model
+
+Run **Pinpoint: Choose Provider and Model**. The first outbound request offers a preview, one-time approval or remembered approval for the selected search roots and model service. You can revoke it with **Reset Model Permissions**.
+
+| Provider | Setup |
 | --- | --- |
-| Smart Jump | Find uses at a declaration, otherwise go to the definition |
-| Go to Definition / Find References | Choose a specific direction from the editor's Pinpoint menu |
-| Select Languages | Enable only the languages you use |
-| Select Languages for Modifier + Click | Opt individual languages into the native definition provider. Lua is the default |
-| `pinpoint.smartShortcut` | Turn off the default Ctrl/Cmd+Enter shortcut to keep VS Code's Insert Line Below |
-| `pinpoint.useF12` | Bind F12 and Shift+F12 to Pinpoint. Off by default |
-| Preview Request and Project Rules | Inspect the model input that a fresh query would prepare, without sending or caching it |
-| Show Timings / Show Cache Usage | Check elapsed time, candidate counts, truncation and cache usage |
-| Reset Model Permissions / Clear Workspace Cache | Revoke remembered approvals or delete cached results |
+| Magpie | Connect to `http://127.0.0.1:3425/v1` by default. Select the full ID from the gateway list, including its route prefix. |
+| DeepSeek | Set a provider key. The Flash preset disables thinking. |
+| OpenAI compatible | Supply the base URL including API version and a model that returns JSON over Chat Completions. |
+| Codex CLI | Sign in locally and select a model. Set `pinpoint.codexPath` to an absolute path if needed. |
 
-All commands are available under **Pinpoint** in the command palette. Use **Edit Keyboard Shortcuts** to rebind them. When the original Lua Pinpoint is enabled, Pinpoint gives it priority by default. Disable the older extension before switching Lua to this extension. It has independent settings, secrets and caches.
+Keys live in VS Code SecretStorage. Use **Set API Key** or **Delete API Key** for the selected endpoint. HTTPS is required outside loopback. A local relay can forward code externally and provider fees may apply. A request may contain snippets, relative paths, imports, selected registration hints and matching rules. See [privacy and deletion controls](PRIVACY.md).
 
-VS Code can merge results from other providers. Leave modifier-click disabled for languages where another extension already handles definitions. Modifier-click follows the editor's multi-cursor modifier. Cached hover shows previously verified signatures and adjacent comments. A normal hover never launches a search or model request.
+## Tune navigation
 
-## Model connections
-
-| Provider | Configuration |
+| Goal | Command or setting |
 | --- | --- |
-| Magpie | The default loopback URL is `http://127.0.0.1:3425/v1`. Choose the full model ID from the gateway list, including any route prefix |
-| OpenAI compatible | Supply a base URL including the API version and a model that supports JSON over Chat Completions |
-| DeepSeek | Uses the official Chat Completions endpoint. Set a key in Pinpoint. The Flash preset disables thinking |
-| Codex CLI | Sign in to a compatible CLI locally and choose an available model. Use an absolute `pinpoint.codexPath` if necessary |
+| Use just a few languages | **Select Languages** |
+| Search another folder in the same workspace | **Choose Languages for Cross-Folder Search**. Defaults to the initiating folder only. |
+| Use Ctrl/Cmd+click | **Select Languages for Modifier + Click**. Lua is on by default. Other providers can contribute results. |
+| Use F12 and Shift+F12 | Set `pinpoint.f12Languages` to a list such as `["lua"]`, or `pinpoint.useF12` for all enabled languages. |
+| Keep Insert Line Below | Disable `pinpoint.smartShortcut` and use **Edit Keyboard Shortcuts**. |
+| Check a slow or incomplete lookup | **Show Timings**, **Show Cache Usage** or **Clear Workspace Cache**. Click the status bar during a query to cancel. |
 
-Use **Set API Key** and **Delete API Key** for the selected endpoint. Keys are stored in VS Code SecretStorage. HTTPS is required outside loopback. Local gateways can forward requests to third parties. A query can incur provider charges. Pinpoint never asks a model to edit files or run tools. The model can only select numbered local candidates. The default auto-jump threshold is 85/100. Lower scores and incomplete definition searches require a choice.
+### Project conventions
 
-## Project semantics
-
-Run **Configure Project Semantics** to add a language-specific rule or edit workspace settings. For example, this rule supplies a convention only when a TypeScript caller uses the corresponding receiver.
+When the type of `currentCanvas` comes from a framework, give Pinpoint a narrow hint. Run **Configure Project Semantics** or edit workspace settings.
 
 ```json
 {
@@ -62,36 +88,29 @@ Run **Configure Project Semantics** to add a language-specific rule or edit work
       "file": "src/{feature}/**/*",
       "symbols": ["paint"],
       "receiver": ["currentCanvas"],
-      "prompt": "Within {feature}, currentCanvas is a Canvas instance. Resolve {symbol} on Canvas."
+      "prompt": "In {feature}, currentCanvas is a Canvas instance. Resolve {symbol} on Canvas."
     }
   ]
 }
 ```
 
-Paths are relative to a configured source root. Each segment may contain one wildcard or one capture. A single `**` spans directories. Combine `file`, `symbols`, `line`, `receiver`, `context` and `candidates` as filters. All specified filters must match and any entry in a list is enough. A line filter with `{symbol}` anchors that exact occurrence. Prompts can use `{symbol}`, `{stem}` and named path captures. Omitting `languages` lets the rule apply across languages. Use `stop` to stop matching after a hit.
+Paths are relative to the selected source root. Filters combine with AND, entries within a list with OR. Match a file, symbol, receiver, cursor line, surrounding context or candidate snippet. `{symbol}` anchors a line filter to the selected occurrence. A single `**` can span directories. Prompts support `{stem}` and path captures. Omit `languages` to share a rule. Use `stop` to stop matching.
 
-Up to 32 rules are accepted. Each request includes the first two distinct matching prompts, up to 768 characters each. Rules stay out of the system instructions. Keep credentials and confidential facts out of prompts and shared settings.
+For Lua model-method references, set `"profile": "dataModel"` on a matching rule. The resolver checks module and receiver together. Up to two distinct prompts of 768 characters each are selected per batch from 32 rules. Project text is data. Keep secrets out of shared settings.
 
-## Scope, latency and limits
+<details>
+<summary><strong>Search limits, caching and precision</strong></summary>
 
-The current file and unsaved edits take priority. Pinpoint uses a short-lived child process for lexical analysis and bundled Tree-sitter WebAssembly grammars. It terminates the parser process after 15 seconds of inactivity. For nonlocal names, ripgrep selects matching files in the initiating workspace folder. VS Code's bundled binary is preferred. Set `pinpoint.ripgrepPath` if automatic detection fails.
+- Set `pinpoint.sourceRoots` and `pinpoint.exclude` per folder. For language-specific restrictions, see [path configuration](docs/ARCHITECTURE.md#workspace-scope). Hidden directories, symlinks, common build outputs and selected generated files are skipped.
+- Pinpoint uses ripgrep and a parser that exits after 15 seconds idle. It checks unsaved edits first. The default budget covers 160 additional files, 2 MiB per file and 16 MiB of additional source. Oversized unsaved files are skipped.
+- Definitions use up to 64 candidates. A suggested definition requires a choice if the search was incomplete or confidence is missing or below 85. References keep verified locations plus up to three batches of 80 ambiguous sites. Adjust `pinpoint.maxFiles` and `pinpoint.maxBatches` to trade search coverage for time and cost.
+- A workspace keeps up to 96 hot results, 512 disk decisions and 256 hover records. The default expiry is 30 days. After restarting, Pinpoint rechecks candidates before reusing a disk decision.
+- JS and TS share a search family, as do C and C++. Cross-folder search does not connect Lua to C# at runtime. Reflection, macros, dynamic dispatch, overloads and generated code can lead to incomplete or incorrect jumps.
 
-- Set `pinpoint.sourceRoots` to relative directories such as `["src", "lib"]`. The default covers the current folder. `pinpoint.exclude` lists literal subdirectories relative to each root. Hidden files, symlinks, common build and dependency directories and selected generated files are skipped.
-- Searches use up to 160 additional files by default, 2 MiB per file and 16 MiB of additional source. The definition shortlist holds up to 40 positions. References keep proven matches independently and send up to three batches of 80 ambiguous positions by default. Change `pinpoint.maxFiles` or `pinpoint.maxBatches` to adjust the tradeoff. A budget limit is indicated in the status bar. Oversized unsaved edits are skipped without reverting to the disk copy.
-- Decision caching is workspace-local. Up to 96 recent results are held in memory. Up to 512 decisions and 256 hover records are stored on disk with separate byte limits. The default expiry is 30 days. After a restart the local candidate set is rechecked before a stored decision can be reused.
-- Parsing is syntactic. Dynamic dispatch, complex imports, overloads, reflection, macros, conditional compilation, generated code and partial types may lead to missing or incorrect results. A model score is a hint. Check critical changes using your compiler and tests.
-- JS and TS can search each other, as can C and C++ files. Automatic bridges between unrelated runtimes, such as Lua calling C#, are outside this version.
+</details>
 
-## Privacy
+## Verification
 
-No telemetry is collected by Pinpoint. Local navigation does not send code. When you grant permission, the selected provider receives bounded source snippets, relevant imports, relative paths, symbol information and matching project rules. These may contain sensitive information. Limit your search roots and review the request before granting access. Folder approvals are tied to the selected model and service. The included PRIVACY.md describes storage and controls.
+On the [seven public examples](test/examples.cjs), a Magpie Flash run matched **14 of 14** expected definitions and complete reference sets. The [six Lua convention cases](scripts/benchmark-lua.mjs) also matched the expected selections. These are small regression cases. The timings in the demo come from one edited recording using sample projects. Check [how to reproduce the results](docs/VALIDATION.md) before drawing conclusions about your codebase.
 
-## Reproducing the sample results
-
-The repository includes seven small projects with competing same-name definitions and two expected uses. The initial Magpie Flash run matched 13 of 14 queries. After handling matching C prototypes and file-local functions, a repeat run matched all 14. Median model time on that repeat was about 805 ms. These are small development examples. Accuracy and latency in larger projects depend on the code and model. See the validation guide for the method, limitations and opt-in live command.
-
-## Development
-
-Use Node.js 22.18+ or 24, npm and ripgrep. Run `npm ci`, `npm test` and `npm run package`. The resulting VSIX and SHA-256 checksum are in `dist/`. The repository also contains README.zh-CN.md, architecture, validation and release guides.
-
-Pinpoint is distributed under the MIT license. Bundled parser licenses are in `out/runtime/ThirdPartyNotices.txt` inside the extension.
+[Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)

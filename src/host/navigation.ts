@@ -49,6 +49,7 @@ type Navigate = (
 ) => Promise<vscode.Location | undefined>;
 export function navigation(context: vscode.ExtensionContext, hover: HoverStore, run: Navigate) {
   let provider: vscode.Disposable | undefined;
+  let aliases: vscode.Disposable | undefined;
   let last: Gesture | undefined;
   let pending: Gesture | undefined;
   const clear = () => {
@@ -60,6 +61,22 @@ export function navigation(context: vscode.ExtensionContext, hover: HoverStore, 
     clear();
     const ids = activeIds();
     void vscode.commands.executeCommand('setContext', 'pinpoint.activeLanguages', ids);
+    void vscode.commands.executeCommand('setContext', 'pinpoint.f12Languages', cfg().get('f12Languages', []));
+    // Keep existing keyboard shortcuts working after uninstalling the Lua-only extension.
+    const needsAliases = ids.includes('lua') && !vscode.extensions.getExtension('tonewworld.lua-pinpoint');
+    if (!needsAliases) {
+      aliases?.dispose();
+      aliases = undefined;
+    } else if (!aliases) {
+      aliases = vscode.Disposable.from(
+        ...['navigate', 'definition', 'references'].map((id) =>
+          vscode.commands.registerCommand('luaPinpoint.' + id, () => {
+            if (vscode.window.activeTextEditor?.document.languageId === 'lua')
+              return vscode.commands.executeCommand('pinpoint.' + id);
+          }),
+        ),
+      );
+    }
     const enabled = cfg()
       .get<string[]>('mouseLanguages', [])
       .filter((id) => ids.includes(id));
@@ -114,6 +131,7 @@ export function navigation(context: vscode.ExtensionContext, hover: HoverStore, 
   };
   context.subscriptions.push(
     { dispose: () => provider?.dispose() },
+    { dispose: () => aliases?.dispose() },
     vscode.window.onDidChangeActiveTextEditor(clear),
     vscode.window.onDidChangeTextEditorSelection((e) => {
       const hit = pending;
@@ -145,7 +163,7 @@ export function navigation(context: vscode.ExtensionContext, hover: HoverStore, 
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (
-        ['languages', 'preferLuaPinpoint', 'mouseLanguages'].some((k) =>
+        ['languages', 'preferLuaPinpoint', 'mouseLanguages', 'f12Languages'].some((k) =>
           e.affectsConfiguration('pinpoint.' + k),
         )
       )

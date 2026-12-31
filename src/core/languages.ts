@@ -10,7 +10,7 @@ export const languages: readonly LanguageSpec[] = [
     label: 'Lua',
     extensions: ['lua'],
     context: /\b(?:require|\w*class\d*)\b/i,
-    version: 1,
+    version: 2,
   },
   {
     id: 'python',

@@ -6,6 +6,7 @@ import { ChatCompletions } from '../models/http';
 import { cfg, folderOf, say, status, update, wordAt } from './config';
 import { compileRules } from '../core/rules';
 import type { Register } from './types';
+import { importLua } from './migration';
 
 const ext = '@ext:tonewworld.pinpoint-ai-navigation';
 function preferences() {
@@ -53,6 +54,28 @@ async function selectLanguages(mouse = false) {
     )
       await preferences();
   }
+}
+async function selectFolders() {
+  const folders = vscode.workspace.workspaceFolders ?? [];
+  if (!folders.length) throw new Error(say('Open a workspace first.', '请先打开工作区。'));
+  const selected = cfg().get<string[]>('crossFolderLanguages', []);
+  const picks = await vscode.window.showQuickPick(
+    languages.map((l) => ({ label: l.label, id: l.id, picked: selected.includes(l.id) })),
+    {
+      title: say('Pinpoint · Cross-folder search', 'Pinpoint · 跨目录搜索'),
+      placeHolder: say(
+        'Search all local workspace folders for these languages.',
+        '选中语言会搜索当前工作区的所有本地文件夹。',
+      ),
+      canPickMany: true,
+    },
+  );
+  if (picks)
+    await cfg().update(
+      'crossFolderLanguages',
+      picks.map((p) => p.id),
+      vscode.ConfigurationTarget.Workspace,
+    );
 }
 async function changeKey(secrets: vscode.SecretStorage, config: Profile, remove = false) {
   const endpoint = config.endpoint;
@@ -288,6 +311,8 @@ async function semantics() {
 }
 
 export function settings(register: Register, secrets: vscode.SecretStorage) {
+  register('folders', selectFolders);
+  register('importLuaPinpoint', importLua);
   register('languages', () => selectLanguages());
   register('mouse', () => selectLanguages(true));
   register('model', () => selectModel(secrets));

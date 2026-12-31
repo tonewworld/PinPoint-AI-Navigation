@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
-import { fingerprint } from '../core/text';
-import type { Payload } from '../core/contracts';
+import { permissionKey } from '../core/scope';
+import type { Payload, SearchScope } from '../core/contracts';
 import type { Profile } from '../models/config';
 import { say, status } from './config';
 
-const key = 'approvedServices.v1';
+const key = 'approvedServices.v2';
 const scheme = 'pinpoint-request';
 
 export class Privacy {
@@ -35,22 +35,22 @@ export class Privacy {
     await this.context.workspaceState.update(key, undefined);
     status(say('Saved permissions cleared.', '已重置保存的授权。'));
   }
-  async approve(folder: string, profile: Profile, requests: Payload[]) {
-    const choiceKey = fingerprint([folder, profile.key]);
+  async approve(scope: SearchScope, profile: Profile, requests: Payload[]) {
+    const choiceKey = permissionKey(scope, profile.key);
     const saved = this.context.workspaceState.get<string[]>(key, []);
     if (Array.isArray(saved) && saved.includes(choiceKey)) return true;
     const once = say('Allow Once', '仅允许本次');
-    const always = say('Allow for This Folder', '允许此文件夹');
+    const always = say('Allow for These Roots', '允许这些源码目录');
     const preview = say('Preview Only', '仅预览');
     const service = profile.endpoint?.url ?? profile.executable ?? 'Codex CLI';
     const count = requests.reduce((n, p) => n + p.candidates.length, 0);
     const detail = [
       profile.label,
       service,
-      folder,
+      scope.roots.map((root, i) => 'root' + (i + 1) + '  ' + root).join('\n'),
       say(
-        'The service will receive source snippets, relative paths, symbol names and matching project rules. The provider may charge for each request.',
-        '服务将收到代码片段、相对路径、标识符和匹配的项目规则。服务商可能按请求收费。',
+        'The service receives snippets, registration hints, relative paths, symbols and matching rules from the listed search scope. The provider may charge for each request.',
+        '服务将收到上述范围内的代码片段、注册信息、相对路径、标识符和匹配规则。服务商可能按请求收费。',
       ),
       say(
         count + ' candidates in ' + requests.length + ' request(s).',

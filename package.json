@@ -3,7 +3,7 @@
   "displayName": "Pinpoint – AI Code Navigation",
   "description": "%description%",
   "publisher": "tonewworld",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "private": true,
   "engines": {
@@ -111,6 +111,16 @@
         "category": "Pinpoint"
       },
       {
+        "command": "pinpoint.folders",
+        "title": "%command.folders%",
+        "category": "Pinpoint"
+      },
+      {
+        "command": "pinpoint.importLuaPinpoint",
+        "title": "%command.importLuaPinpoint%",
+        "category": "Pinpoint"
+      },
+      {
         "command": "pinpoint.mouse",
         "title": "%command.mouse%",
         "category": "Pinpoint"
@@ -181,12 +191,12 @@
       {
         "command": "pinpoint.definition",
         "key": "f12",
-        "when": "resourceScheme == file && editorLangId in pinpoint.activeLanguages && editorTextFocus && !isInEmbeddedEditor && !inSnippetMode && config.pinpoint.useF12"
+        "when": "resourceScheme == file && editorLangId in pinpoint.activeLanguages && editorTextFocus && !isInEmbeddedEditor && !inSnippetMode && (config.pinpoint.useF12 || editorLangId in pinpoint.f12Languages)"
       },
       {
         "command": "pinpoint.references",
         "key": "shift+f12",
-        "when": "resourceScheme == file && editorLangId in pinpoint.activeLanguages && editorTextFocus && !isInEmbeddedEditor && !inSnippetMode && config.pinpoint.useF12"
+        "when": "resourceScheme == file && editorLangId in pinpoint.activeLanguages && editorTextFocus && !isInEmbeddedEditor && !inSnippetMode && (config.pinpoint.useF12 || editorLangId in pinpoint.f12Languages)"
       }
     ],
     "submenus": [
@@ -256,6 +266,27 @@
           },
           "uniqueItems": true
         },
+        "pinpoint.crossFolderLanguages": {
+          "type": "array",
+          "default": [],
+          "scope": "window",
+          "description": "%config.crossFolderLanguages%",
+          "items": {
+            "type": "string",
+            "enum": [
+              "lua",
+              "python",
+              "csharp",
+              "javascript",
+              "javascriptreact",
+              "typescript",
+              "typescriptreact",
+              "c",
+              "cpp"
+            ]
+          },
+          "uniqueItems": true
+        },
         "pinpoint.preferLuaPinpoint": {
           "type": "boolean",
           "default": true,
@@ -273,6 +304,27 @@
           "default": false,
           "scope": "window",
           "description": "%config.useF12%"
+        },
+        "pinpoint.f12Languages": {
+          "type": "array",
+          "default": [],
+          "scope": "window",
+          "description": "%config.f12Languages%",
+          "items": {
+            "type": "string",
+            "enum": [
+              "lua",
+              "python",
+              "csharp",
+              "javascript",
+              "javascriptreact",
+              "typescript",
+              "typescriptreact",
+              "c",
+              "cpp"
+            ]
+          },
+          "uniqueItems": true
         },
         "pinpoint.mouseLanguages": {
           "type": "array",
@@ -432,6 +484,50 @@
           },
           "maxItems": 16
         },
+        "pinpoint.languagePaths": {
+          "type": "object",
+          "scope": "machine",
+          "default": {},
+          "description": "%config.languagePaths%",
+          "propertyNames": {
+            "enum": [
+              "lua",
+              "python",
+              "csharp",
+              "javascript",
+              "javascriptreact",
+              "typescript",
+              "typescriptreact",
+              "c",
+              "cpp"
+            ]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceRoots": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "maxItems": 16
+                }
+              },
+              "exclude": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 64
+              }
+            }
+          }
+        },
         "pinpoint.exclude": {
           "type": "array",
           "default": [],
@@ -590,6 +686,14 @@
               },
               "stop": {
                 "type": "boolean"
+              },
+              "profile": {
+                "type": "string",
+                "enum": [
+                  "general",
+                  "dataModel"
+                ],
+                "description": "%config.profile%"
               }
             }
           }
@@ -606,5 +710,13 @@
     "CHANGELOG.md",
     "PRIVACY.md",
     "package.nls*.json"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tonewworld/PinPoint-AI-Navigation.git"
+  },
+  "homepage": "https://github.com/tonewworld/PinPoint-AI-Navigation#readme",
+  "bugs": {
+    "url": "https://github.com/tonewworld/PinPoint-AI-Navigation/issues"
+  }
 }

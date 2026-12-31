@@ -4,6 +4,7 @@ import { spec } from '../core/languages';
 import type { Source } from '../core/text';
 import { directDefinition } from './lua/lua';
 import { inspect } from './lua/navigation';
+import { luaBindings, luaDefinitionPattern, luaRegistrations } from './lua/context';
 
 function relativeModule(from: Snapshot, to: Snapshot, ref: string) {
   if (!ref.startsWith('.')) return false;
@@ -113,6 +114,8 @@ export function policyFor(language: string): NavigationPolicy {
     confirm: evidence[family],
     context: contextLines,
     definitions: language === 'c' ? cDefinitions : undefined,
+    definitionPattern: family === 'lua' ? luaDefinitionPattern : undefined,
+    registrations: family === 'lua' ? luaRegistrations : undefined,
     proofBudget: family === 'lua' ? 8 : undefined,
   };
 }
@@ -131,6 +134,7 @@ export function contextLines(input: Scan, origin: Occurrence, source: Source) {
     if (binding || language.context.test(line)) top.push(line);
   }
   if (language.family === 'lua') {
+    top.push(...luaBindings(origin, source).slice(0, -1));
     const prefix = input.text.slice(Math.max(0, origin.offset - 150), origin.offset);
     const chain = prefix.match(/([A-Za-z_]\w*)\s*\([^()]*\)\s*[:.]\s*$/)?.[1];
     if (chain) {

@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { languages, supported, wordPattern } from '../core/languages';
 import { fingerprint } from '../core/text';
-import { scopeFor } from '../core/workspace';
+import { workspaceScope, type LanguagePaths } from '../core/scope';
 
 export const say = (en: string, zh: string) => (vscode.env.language.startsWith('zh') ? zh : en);
 export const cfg = (uri?: vscode.Uri) => vscode.workspace.getConfiguration('pinpoint', uri);
@@ -34,13 +34,25 @@ export function folderOf(uri: vscode.Uri) {
     );
   return folder;
 }
-export function scope(uri: vscode.Uri) {
-  const config = cfg(uri);
-  return scopeFor(
-    folderOf(uri).uri.fsPath,
-    config.get<string[]>('sourceRoots', []),
-    config.get<string[]>('exclude', []),
-  );
+export function selectedFolders(uri: vscode.Uri, language: string) {
+  const origin = folderOf(uri);
+  const all = (vscode.workspace.workspaceFolders ?? []).filter((f) => f.uri.scheme === 'file');
+  const enabled = cfg(uri).get<string[]>('crossFolderLanguages', []);
+  const selected = Array.isArray(enabled) && enabled.includes(language) ? all : [origin];
+  const folders = selected.map((f) => {
+    const c = cfg(f.uri);
+    return {
+      folder: f.uri.fsPath,
+      roots: c.get<string[]>('sourceRoots', []),
+      exclude: c.get<string[]>('exclude', []),
+      paths: c.get<Record<string, LanguagePaths>>('languagePaths', {})[language],
+    };
+  });
+  return { folders, boundaries: all.map((f) => f.uri.fsPath) };
+}
+export function scope(uri: vscode.Uri, language: string) {
+  const { folders, boundaries } = selectedFolders(uri, language);
+  return workspaceScope(folders, boundaries);
 }
 export const profileKeys = [
   'provider',

@@ -1,31 +1,82 @@
-# Pinpoint · AI 代码导航
+<p align="center">
+  <img src="resources/icon.png" width="76" alt="">
+</p>
+<h1 align="center">Pinpoint</h1>
+<p align="center">
+  <strong>一个快捷键，在 VS Code 里跳定义、查引用。</strong><br>
+  七种语言按需检索，无需常驻语言服务器，也不用预先构建项目索引。
+</p>
+<p align="center">
+  <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml"><img src="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml/badge.svg" alt="构建与测试"></a>
+  &nbsp; <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/README.md">English</a> · <a href="#安装">安装</a> · <a href="#从-lua-pinpoint-迁移">从 Lua 版迁移</a> · <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/PRIVACY.md">隐私说明</a>
+</p>
 
-在调用处按 **⌘ Enter** 跳到定义，在声明处按同样的键查看引用。Windows 和 Linux 使用 **Ctrl+Enter**。插件只在查询时分析代码，不常驻语言服务器，不预编译全项目索引。
+[![Lua 跨目录查定义、查找两个调用位置、查看缓存注释。随后在 C# 中区分两个同名 Paint 方法，并复用查找结果。](docs/media/pinpoint-demo.gif)](https://github.com/tonewworld/PinPoint-AI-Navigation/raw/refs/heads/main/docs/media/pinpoint-demo.mp4)
 
-支持 Lua、Python、C#、JavaScript、TypeScript、C、C++，也能处理 JSX、TSX。继续使用 VS Code 或已有扩展提供的语法高亮。
+<p align="center">
+  <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/raw/refs/heads/main/docs/media/pinpoint-demo.mp4"><strong>打开或下载高清 MP4</strong></a> · 22 秒 · Lua 和 C# · 无声
+</p>
 
-## 快速开始
+在调用处按 <kbd>⌘</kbd> <kbd>Enter</kbd> 跳到定义，在声明处再按一次就能看到谁调用了它。Windows 和 Linux 使用 <kbd>Ctrl</kbd> <kbd>Enter</kbd>。在引用列表中单击预览，双击或按回车打开目标。
 
-1. 在 VS Code 1.100 或更高版本中运行“扩展：从 VSIX 安装”，选中安装包，打开受信任的文件夹。
-2. 把光标放到局部变量声明上触发智能跳转。确认引用列表，再从用法跳回定义。局部作用域分析无需模型密钥。
-3. 运行“Pinpoint：切换服务和模型”。首次发送代码前，选择“仅预览”查看相对路径、片段和命中的项目规则。可以只允许本次，也可以为当前文件夹、服务和模型记住授权。
+局部变量、参数和有明确绑定的调用在本机解析。遇到同名候选时，经你授权，模型会从本地找到的编号里选择。把鼠标移到已有缓存的符号上即可查看签名和注释，悬停不会触发搜索或模型请求。
 
-如已启用旧版 Lua Pinpoint，默认由旧扩展处理 Lua。要切换到新插件，建议先停用旧版。两个插件的配置、缓存和密钥互相独立。
+**Lua · Python · C# · JavaScript · TypeScript · C · C++** &nbsp; 也支持 JSX 和 TSX。高亮、补全、调试和重构继续使用你已有的工具。
 
-## 配置与操作
+## 安装
 
-- 在命令面板输入 Pinpoint，选择启用的语言。右键菜单提供指定方向的查定义、查引用和本地预览。
-- 默认只在 Lua 中注册修饰键单击。运行“选择修饰键单击跳转的语言”单独配置其他语言。已有语言扩展时，VS Code 可能合并多个提供程序的结果。
-- `pinpoint.useF12` 默认关闭。开启后 F12 查定义、Shift+F12 查引用。关闭 `pinpoint.smartShortcut` 可以保留编辑器原有的插入下一行快捷键。
-- 悬停只在缓存和源文件仍匹配时展示签名与注释。没有缓存时不搜索，不调用模型。
-- 引用列表中单击预览，双击或回车打开目标。可点击状态栏取消查询，在“查看耗时”中检查候选数、模型调用和缓存命中。
-- Magpie 默认地址为 `http://127.0.0.1:3425/v1`。请从模型列表选择包含路由前缀的完整 ID。也可以选择 DeepSeek、兼容 Chat Completions 的服务或本机已登录的 Codex CLI。
-- API 密钥按服务地址保存在 SecretStorage。外部服务要求 HTTPS，回环地址允许 HTTP。模型返回的定义置信分低于 85、未返回分数或候选被截断时，需要用户选择。
-- “重置模型授权”撤销保存的许可。“清空工作区缓存”删除判断结果与悬停记录。“删除 API 密钥”单独清除当前服务的密钥。
+需要 VS Code 1.100 或更高版本和受信任的本地文件工作区。已有安装包时，在命令面板运行“扩展：从 VSIX 安装”。从源码构建需要 Node.js 22.18+ 或 24 和 npm。
 
-## 项目语义
+```sh
+git clone https://github.com/tonewworld/PinPoint-AI-Navigation.git
+cd PinPoint-AI-Navigation
+npm ci
+npm run package
+code --install-extension dist/pinpoint-ai-navigation-0.2.0.vsix
+```
 
-运行“配置项目语义”添加规则，也可以直接编辑工作区设置。以下规则为特定业务目录里的调用提供类型提示。
+**先试一次纯本地跳转。** 将下面两行保存为 `sample.py`。在第一个 `count` 上查引用，再从第二个 `count` 跳回声明。
+
+```python
+def increment(count):
+    return count + 1
+```
+
+## 从 Lua Pinpoint 迁移
+
+1. 打开常用工作区，在命令面板运行 **Pinpoint：导入 Lua Pinpoint 设置**，核对设置的写入位置并确认。重复导入不会复制相同规则。
+2. 禁用旧扩展，重载窗口。两版同时启用时，默认由 Lua Pinpoint 处理 Lua。
+3. 在一个同名调用上运行 **Pinpoint：预览请求和项目语义**，检查候选位置、代码片段和命中的规则。
+
+导入会保留已有的 Pinpoint 配置，在原设置层级合并规则。来自旧版的项目规则、目录限制和 F12 快捷键只用于 Lua。多根工作区可以为 Lua 开启跨目录检索。旧版停用后，已有的三个导航命令快捷键可以继续使用。原设置保留，密钥、模型授权及缓存彼此独立。
+
+## 接入模型
+
+运行 **Pinpoint：切换服务和模型**。首次发送请求前，可以仅预览、允许本次，或为这组源码目录、服务和模型记住授权。“重置模型授权”可随时撤销许可。
+
+| 服务 | 如何配置 |
+| --- | --- |
+| Magpie | 默认地址 `http://127.0.0.1:3425/v1`。从网关列表选择完整模型 ID，保留路由前缀。 |
+| DeepSeek | 设置服务密钥。Flash 预设关闭思考模式。 |
+| OpenAI 兼容服务 | 填写包含 API 版本的服务地址，选择支持 Chat Completions JSON 输出的模型。 |
+| Codex CLI | 在本机登录后选择模型。必要时用 `pinpoint.codexPath` 指定可执行文件绝对路径。 |
+
+密钥按服务地址保存在 VS Code SecretStorage 中。使用“设置 API 密钥”和“删除 API 密钥”管理。回环地址以外的 HTTP 服务必须使用 HTTPS。本机网关也可能向外转发请求并产生费用。请先查看[请求内容、缓存与删除方式](PRIVACY.md)。
+
+## 常用设置
+
+| 你想做什么 | 命令或设置 |
+| --- | --- |
+| 只启用常用语言 | **选择启用的语言** |
+| 在同一工作区内跨文件夹跳转 | **选择跨目录搜索的语言**。默认只查当前文件所在的工作区文件夹。 |
+| 使用 ⌘ 或 Ctrl 加单击 | **选择修饰键单击跳转的语言**。默认仅 Lua 开启，其他定义提供程序也可能响应。 |
+| 使用 F12 和 Shift+F12 | 将 `pinpoint.f12Languages` 设为 `["lua"]` 可只接管 Lua。`pinpoint.useF12` 可同时接管所有启用的语言。 |
+| 保留原有的插入下一行 | 关闭 `pinpoint.smartShortcut`，运行 **配置快捷键** 自行绑定。 |
+| 检查慢查询、截断或缓存 | **查看耗时**、**查看缓存用量**、**清空工作区缓存**。点击状态栏中的查询进度可取消。 |
+
+### 项目语义
+
+框架注入的对象有时很难从当前代码直接辨认。运行 **配置项目语义**，或编辑工作区设置，让模型只在命中条件时收到相应提示。
 
 ```json
 {
@@ -43,22 +94,23 @@
 }
 ```
 
-条件可用 `file`、`symbols`、`line`、`receiver`、`context` 和 `candidates`。不同条件要同时满足，同一列表内任一项满足即可。每个目录段支持一个星号或命名捕获，整条路径可用一次双星号跨目录。规则上限 32 条，每批最多注入两条不同提示，每条不超过 768 个字符。不填写语言时适用于所有语言。不要在规则中写入密钥。
+路径相对源码根。文件名、标识符、调用对象、光标行、上下文和候选片段等条件要同时满足，每个列表内匹配任一项即可。`{symbol}` 可以精确匹配光标处的名字，`**` 可以跨层目录。提示词可引用 `{stem}` 和路径捕获值。省略 `languages` 会跨语言生效。`stop` 表示匹配后停止。
 
-## 性能与边界
+对 Lua 数据模型查引用，可在对应规则中增加 `"profile": "dataModel"`，让模型结合模块目录和调用对象筛选。最多配置 32 条规则，每批选取前两条不同的匹配提示，每条上限 768 个字符。共享设置和提示词中请勿填写密钥。
 
-每次查询只搜索当前工作区文件夹。可用 `pinpoint.sourceRoots` 设置源码目录，例如 `["src","lib"]`。用 `pinpoint.exclude` 排除各源码根下的相对目录。默认跳过隐藏目录、符号链接、常见依赖目录及部分生成文件。优先使用未保存的编辑内容。
+<details>
+<summary><strong>搜索范围、缓存和精度限制</strong></summary>
 
-按需启动独立解析进程，空闲 15 秒后退出。单文件上限 2 MiB，额外分析的文件默认最多 160 个、合计最多 16 MiB。定义最多筛选 40 项，引用每批最多 80 个待判断位置，默认最多三批。本地确认的引用独立保留。命中上限会标出结果不完整。超限的未保存文件会跳过，不会使用旧磁盘内容。
+- 每个文件夹可配置 `pinpoint.sourceRoots` 和 `pinpoint.exclude`。分语言限制见[路径配置](docs/ARCHITECTURE.md#workspace-scope)。检索会跳过隐藏目录、符号链接、常见构建目录和部分生成文件。
+- 插件使用 ripgrep 和按需启动的解析进程，空闲 15 秒后退出。未保存内容优先。单文件上限 2 MiB，默认最多额外分析 160 个文件、合计 16 MiB。超限的未保存文件会跳过。
+- 查定义最多提交 64 个候选。推荐结果置信度不足 85、缺少分数或搜索不完整时需手动选择。查引用独立保留已证实的位置，其余每批 80 个，默认最多三批。可调整 `pinpoint.maxFiles` 和 `pinpoint.maxBatches`。
+- 工作区内存最多保留 96 条近期结果，磁盘最多保存 512 条判断和 256 条悬停记录，默认 30 天过期。重启后会重新核对候选再复用磁盘判断。
+- JS 与 TS、C 与 C++ 可在各自语言组内检索。跨目录检索不包含 Lua 调用 C# 等运行时桥接。动态分派、反射、宏、重载或生成代码可能造成误跳或漏查。
 
-内存最多保留 96 条近期结果，磁盘最多 512 条判断和 256 个悬停位置，默认 30 天过期。重启后，先在本地重新核对候选再复用判断。安装包内的 PRIVACY.md 说明了缓存和请求的具体边界。
+</details>
 
-JS 与 TS、C 与 C++ 可以在各自语言组内检索。Lua 与 C# 等跨运行时桥接不在本版范围内。反射、动态属性、重载、宏、条件编译、分部类型、生成代码和复杂导入都可能误跳或漏查。需要做批量修改时，请用编译器和测试进一步确认。
+## 验证结果
 
-## 公开样例
+在[七组公开样例](test/examples.cjs)上，一轮 Magpie Flash 测试的 **14 个查询全部命中**，每种语言各检查一次定义和一次完整引用集合。另外[六项 Lua 语义测试](scripts/benchmark-lua.mjs)也选中了预期位置。这些样例用于开发回归。演示使用独立的示例项目，片中耗时取自一次实测，画面经过剪辑。实际准确率和速度取决于代码与模型。详见[复现方法](docs/VALIDATION.md)。
 
-七种语言各有一组同名干扰样例，分别测定义和完整引用集合。首次使用 Magpie Flash 命中 13/14，修正 C 函数原型和文件内静态函数的处理后，第二轮命中 14/14，模型耗时中位数约 805 毫秒。样本用于开发与回归，不能代表真实项目的普遍准确率。运行 `npm run benchmark` 可以离线验证候选覆盖。验证文档提供了可选的真实模型测试命令。
-
-## 开发
-
-需要 Node.js 22.18+ 或 24、npm 和 ripgrep。运行 `npm ci`、`npm test`、`npm run package`。安装包和校验和在 `dist/`。在支持隐藏窗口的 macOS VS Code 上可以运行 `npm run test:host`。
+[架构](docs/ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [更新日志](CHANGELOG.md) · [MIT 许可证](LICENSE)

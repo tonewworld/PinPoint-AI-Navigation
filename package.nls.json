@@ -42,5 +42,11 @@
   "config.sourceRoots": "Source directories relative to the current workspace folder. Empty searches that folder.",
   "config.exclude": "Literal directories to omit relative to each source root.",
   "config.projectSemanticsEnabled": "Attach only matching project rules to model requests.",
-  "config.projectSemantics": "Rules are local until a model request is approved. Conditions combine with AND. Within each list any entry matches. Never include secrets."
+  "config.projectSemantics": "Rules are local until a model request is approved. Conditions combine with AND. Within each list any entry matches. Never include secrets.",
+  "command.folders": "Choose Languages for Cross-Folder Search",
+  "command.importLuaPinpoint": "Import Lua Pinpoint Settings",
+  "config.f12Languages": "Use F12 and Shift+F12 only for these languages when the global F12 switch is off.",
+  "config.crossFolderLanguages": "Search all local folders in this trusted workspace for the selected languages. Each folder keeps its own roots and exclusions.",
+  "config.languagePaths": "Per-language sourceRoots keyed by workspace directory basename and exclude paths relative to those roots. Intersects folder settings.",
+  "config.profile": "Choose dataModel for Lua model-method references. Only matching rules can select bundled instructions."
 }

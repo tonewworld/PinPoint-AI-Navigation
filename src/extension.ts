@@ -210,7 +210,7 @@ export function activate(context: vscode.ExtensionContext) {
     }
     resume();
     try {
-      const roots = await scope(uri);
+      const roots = await scope(uri, doc.languageId);
       const file = uri.fsPath;
       const language = doc.languageId;
       const dirty = modified({ ...roots, language }, file);
@@ -270,6 +270,7 @@ export function activate(context: vscode.ExtensionContext) {
         check();
         await privacy.show(p.requests, {
           language,
+          sourceRoots: roots.roots.length,
           mode: p.mode,
           local: p.certain.length,
           candidates: p.total,
@@ -301,7 +302,7 @@ export function activate(context: vscode.ExtensionContext) {
           model,
           days: days(),
           threshold: number('confidenceThreshold', 85, 0, 100),
-          approve: async (requests) => prompt(() => privacy.approve(folder, profile(config), requests)),
+          approve: async (requests) => prompt(() => privacy.approve(roots, profile(config), requests)),
           pick: async (candidates, suggested, confidence) =>
             prompt(async () => {
               const items = candidates
@@ -364,7 +365,7 @@ export function activate(context: vscode.ExtensionContext) {
         await showReferences(doc, cursor, targets);
       }
       if (caching && !signal.aborted && doc.version === originalVersion && result.declaration) {
-        await hover.remember(query.symbol, new Source(query).point(query.offset), result, roots);
+        await hover.remember(query.symbol, new Source(query).point(query.offset), result, roots, language);
       }
       const elapsedMs = Math.round(performance.now() - start);
       const { mode, decision, stats, cache: hit } = result;

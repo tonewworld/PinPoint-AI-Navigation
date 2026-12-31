@@ -24,6 +24,13 @@ for (const [pkg, files] of Object.entries(assets)) {
 }
 await writeFile(join(directory, 'ThirdPartyNotices.txt'), notices.join('\n'));
 await mkdir('out/models', { recursive: true });
-for (const name of ['definition.txt', 'references.txt', 'choice.json']) {
+for (const name of [
+  'definition.txt',
+  'references.txt',
+  'lua-definition.txt',
+  'lua-references.txt',
+  'lua-data-model.txt',
+  'choice.json',
+]) {
   await copyFile(join('src/models', name), join('out/models', name));
 }

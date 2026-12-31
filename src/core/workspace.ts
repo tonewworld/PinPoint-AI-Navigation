@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import path from 'node:path';
-import type { Query, SearchScope, Snapshot } from './contracts';
+import type { Query, SearchPattern, SearchScope, Snapshot } from './contracts';
 import { extensions, languageFor, spec } from './languages';
 import { fingerprint, normalized } from './text';
 
@@ -58,7 +58,10 @@ function child(root: string, relative: string) {
     relative.includes('\0')
   )
     throw new Error('Source paths must be relative to the workspace.');
-  return path.resolve(root, relative);
+  const resolved = path.resolve(root, relative);
+  if (root !== resolved && !within(root, resolved))
+    throw new Error('Source paths must be relative to the workspace.');
+  return resolved;
 }
 /** Refuse symlinked source roots as well as symlinked files, including intermediate folders. */
 export async function scopeFor(
@@ -84,7 +87,9 @@ export async function scopeFor(
   };
 }
 export function rootOf(file: string, scope: SearchScope) {
-  const root = scope.roots.find((r) => within(r, file));
+  const root = scope.roots.find(
+    (r) => within(r, file) && !scope.boundaries?.some((b) => within(r, b) && within(b, file)),
+  );
   if (!root || scope.excluded.some((e) => e === file || within(e, file))) return;
   const parts = path.relative(root, file).split(path.sep);
   if (
@@ -137,22 +142,25 @@ export function findRipgrep(appRoot: string, custom = '') {
   return paths.find((p) => require('node:fs').existsSync(p)) ?? exe;
 }
 export interface FileSearch {
-  find(q: Query, signal: AbortSignal): Promise<string[]>;
+  find(q: Query, signal: AbortSignal, pattern?: SearchPattern): Promise<string[]>;
 }
 export class Ripgrep implements FileSearch {
   constructor(private readonly executable: string) {}
-  async find(q: Query, signal: AbortSignal) {
+  async find(q: Query, signal: AbortSignal, pattern?: SearchPattern) {
     const args = [
       '--no-config',
       '--no-follow',
       '--files-with-matches',
       '--null',
-      '--fixed-strings',
       ...extensions(q.language).flatMap((ext) => ['--iglob', '*.' + ext]),
       ...q.ignored.flatMap((dir) => ['-g', '!**/' + dir + '/**']),
     ];
-    if (!q.symbol.includes('$')) args.push('--word-regexp');
-    args.push('-e', q.symbol, '--', ...q.roots);
+    if (pattern) args.push('--multiline');
+    else {
+      args.push('--fixed-strings');
+      if (!q.symbol.includes('$')) args.push('--word-regexp');
+    }
+    args.push('-e', pattern?.regex ?? q.symbol, '--', ...q.roots);
     let stdout = '';
     try {
       ({ stdout } = await run(this.executable, args, {
@@ -177,7 +185,12 @@ export class Ripgrep implements FileSearch {
       stdout.split('\0').filter((f) => f && inScope(f, q, q.language) && !q.dirty.has(f)),
     );
     for (const [file, text] of q.dirty)
-      if (text?.includes(q.symbol) && inScope(file, q, q.language)) files.add(file);
+      if (
+        text &&
+        (pattern ? pattern.includes(text) : text.includes(q.symbol)) &&
+        inScope(file, q, q.language)
+      )
+        files.add(file);
     files.delete(q.file);
     return [...files];
   }

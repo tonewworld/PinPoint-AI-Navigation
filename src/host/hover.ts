@@ -7,7 +7,7 @@ import { languageFor, languages, spec } from '../core/languages';
 import { MAX_BYTES, inScope, rootOf, safeFile } from '../core/workspace';
 import { fingerprint, hash, normalized } from '../core/text';
 import { describe } from '../adapters/comments';
-import { activeIds, cfg, scope, days, wordAt, profileHash } from './config';
+import { activeIds, cfg, scope, days, wordAt, profileHash, selectedFolders } from './config';
 
 interface RecordValue {
   at: number;
@@ -82,11 +82,12 @@ export class HoverStore {
     this.hashes.set(doc, { version: doc.version, hash: value });
     return value;
   }
-  private profile(uri: vscode.Uri) {
+  private profile(uri: vscode.Uri, language: string) {
     const c = cfg(uri);
     return fingerprint([
       cacheVersion,
       profileHash(c),
+      selectedFolders(uri, language),
       ...['sourceRoots', 'exclude', 'projectSemantics', 'projectSemanticsEnabled', 'confidenceThreshold'].map(
         (k) => c.get(k),
       ),
@@ -95,12 +96,12 @@ export class HoverStore {
   private slot(profile: string, point: Pick<Point, 'file' | 'row' | 'col'>, name: string) {
     return fingerprint([profile, point.file, point.row, point.col, name]);
   }
-  async remember(name: string, origin: Point, result: Outcome, scope: SearchScope) {
+  async remember(name: string, origin: Point, result: Outcome, scope: SearchScope, language: string) {
     const target = result.declaration;
     if (!target || !this.enabled()) return;
     const root = rootOf(target.file, scope);
     if (!root) return;
-    const config = this.profile(vscode.Uri.file(origin.file));
+    const config = this.profile(vscode.Uri.file(origin.file), language);
     const sites = result.sites ?? (result.mode === 'references' ? result.targets : []);
     const values = [...sites.slice(-limit + 2), origin, target];
     const dest = {
@@ -127,7 +128,7 @@ export class HoverStore {
     if (!range) return;
     const version = doc.version;
     const symbol = doc.getText(range);
-    const config = this.profile(doc.uri);
+    const config = this.profile(doc.uri, doc.languageId);
     const slot = this.slot(
       config,
       { file: doc.uri.fsPath, row: range.start.line, col: range.start.character },
@@ -137,7 +138,7 @@ export class HoverStore {
     if (!saved || saved.source !== this.digest(doc) || token.isCancellationRequested) return;
     // A hit can read exactly one previously verified file. Never launch the parser or rg here.
     try {
-      const current = await scope(doc.uri);
+      const current = await scope(doc.uri, doc.languageId);
       const root = current.roots.find((r) => hash(r) === saved.root);
       if (!root || !inScope(doc.uri.fsPath, current, doc.languageId)) return;
       const file = path.resolve(root, saved.path);
@@ -164,7 +165,7 @@ export class HoverStore {
         doc.isClosed ||
         doc.version !== version ||
         !this.enabled() ||
-        this.profile(doc.uri) !== config ||
+        this.profile(doc.uri, doc.languageId) !== config ||
         (await this.table.get(slot, days())) !== saved
       )
         return;

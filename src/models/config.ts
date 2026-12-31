@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fingerprint } from '../core/text';
-import type { Mode } from '../core/contracts';
+import type { Payload } from '../core/contracts';
 
 export interface Settings {
   get<T>(key: string): T | undefined;
@@ -81,5 +81,18 @@ export function profile(settings: Settings, selected?: ProviderName): Profile {
     label: providerNames[provider] + ' · ' + model,
   };
 }
-export const instructions = (mode: Mode) =>
-  path.join(__dirname, mode === 'definition' ? 'definition.txt' : 'references.txt');
+// Only choose between fixed, bundled instructions. A setting can never supply a file name.
+export function instructions(payload: Payload) {
+  const definition = payload.mode === 'definition';
+  if (payload.language === 'Lua' && (payload.projectConventions || payload.evidence?.length)) {
+    return path.join(
+      __dirname,
+      definition
+        ? 'lua-definition.txt'
+        : payload.profile === 'dataModel' && payload.projectConventions
+          ? 'lua-data-model.txt'
+          : 'lua-references.txt',
+    );
+  }
+  return path.join(__dirname, definition ? 'definition.txt' : 'references.txt');
+}

@@ -83,7 +83,7 @@ export class ChatCompletions implements ModelProvider {
       model,
       stream: false,
       messages: [
-        { role: 'system', content: await fs.readFile(instructions(payload.mode), 'utf8') },
+        { role: 'system', content: await fs.readFile(instructions(payload), 'utf8') },
         { role: 'user', content: JSON.stringify(payload) },
       ],
     };

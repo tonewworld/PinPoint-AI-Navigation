@@ -14,6 +14,31 @@ The extension has three independent boundaries for language analysis, search and
 
 No part of `src/core` imports VS Code, a provider SDK or a concrete language driver. The extension wires these boundaries together. The rules contract is declarative. A project cannot load arbitrary JavaScript into a worker through settings.
 
+## Workspace scope
+
+Local folders are isolated by default. Enable `pinpoint.crossFolderLanguages` per workspace to consider all local folders for selected languages. Each root gets a relative label such as `root1/`. The planner checks the initiating folder's project rules. The destination folder still controls its allowed source directories and exclusions. Nested folders are separate boundaries. A shared file count and byte budget limits the combined search.
+
+For example, these **user settings** search only `scripts` for Lua in a workspace folder whose disk name is `client`. Other Lua folders keep their normal roots. C# can still see the rest of the client. Folder names are disk basenames, even when VS Code uses a custom display name.
+
+```json
+{
+  "pinpoint.languagePaths": {
+    "lua": {
+      "sourceRoots": { "client": ["scripts"] },
+      "exclude": ["generated"]
+    }
+  }
+}
+```
+
+Paths are literal relative directories. Per-language roots intersect `pinpoint.sourceRoots`. Existing `pinpoint.exclude` restrictions remain in effect. Permission fingerprints include roots, exclusions, workspace boundaries and the provider profile. A change to these settings cancels active work and invalidates hot decisions. Hover checks scope again before reading a cached target.
+
+## Lua compatibility
+
+The importer reads explicit values at each VS Code settings level, validates rules, merges distinct Lua-only entries, and offers user-level compatibility bindings. It never treats a workspace setting as a machine preference. Writes are checked for conflicts and rolled back on failure when unchanged. Legacy settings remain intact.
+
+An optional language policy supplies a conservative definition search pattern or registration lookup. Lua follows receiver aliases and looks up literal dependency IDs only for that receiver. Registration snippets are capped at eight, share the source budget, and affect ranking and request evidence only. They do not establish a binding. Rules with `profile: "dataModel"` select a separate packaged instruction file only for a Lua reference batch whose selected rules all have this profile. Both HTTP and CLI providers use the same static instruction selector.
+
 ## Add a language
 
 Start with `src/core/languages.ts`. A `LanguageSpec` declares a VS Code ID, file extensions, family, context-line pattern, optional WASM grammar and an adapter version. Files in one family can be searched together. Decide explicitly whether the new language belongs in an existing family. Keep extensions disjoint unless there is a deliberate overlap such as C/C++ headers.

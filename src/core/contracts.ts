@@ -68,6 +68,8 @@ export interface Analyzer {
 export interface SearchScope {
   roots: string[];
   excluded: string[];
+  /** Nested workspace folders are separate search boundaries. */
+  boundaries?: string[];
   /** Directory names skipped at any depth, unlike explicit excluded paths. */
   ignored: string[];
 }
@@ -104,6 +106,8 @@ export interface Payload {
   target: string;
   candidates: Item[];
   projectConventions?: string;
+  profile?: 'dataModel';
+  evidence?: string[];
 }
 export interface Choice {
   ids: number[];
@@ -144,11 +148,28 @@ export interface Edge {
   to: import('./text').Source;
   name: string;
 }
+export interface SearchPattern {
+  regex: string;
+  /** Use a cheap necessary condition on dirty buffers. The adapter still verifies each hit. */
+  includes: (text: string) => boolean;
+}
 export interface NavigationPolicy {
   confirm: (edge: Edge) => boolean;
   context: (input: Scan, origin: Occurrence, source: import('./text').Source) => string[];
   /** Remove provably redundant declarations without suppressing alternatives. */
   definitions?: (items: Candidate[]) => Candidate[];
+  /** A conservative, adapter-owned prefilter. Never constructed from project rules. */
+  definitionPattern?: (symbol: string) => SearchPattern;
+  /** Optional metadata from related sources, collected within the normal query budget. */
+  registrations?: (
+    focus: Occurrence,
+    source: import('./text').Source,
+  ) =>
+    | {
+        pattern: SearchPattern;
+        snippets: (doc: Snapshot) => string[];
+      }
+    | undefined;
   proofBudget?: number;
 }
 export type PolicyResolver = (language: string) => NavigationPolicy;

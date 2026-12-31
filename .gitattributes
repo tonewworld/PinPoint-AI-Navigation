@@ -2,3 +2,5 @@
 *.png binary
 *.wasm binary
 *.vsix binary
+*.gif binary
+*.mp4 binary

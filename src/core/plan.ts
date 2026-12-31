@@ -8,6 +8,7 @@ import type {
   Payload,
   Point,
   Query,
+  Snapshot,
 } from './contracts';
 import { spec, validSymbol } from './languages';
 import {
@@ -22,7 +23,7 @@ import {
 import { Source, compare } from './text';
 import { compileRules, matchRules } from './rules';
 
-export const definitionLimit = 40;
+export const definitionLimit = 64;
 export const batchSize = 80;
 const MAX_SITES = 5000;
 export interface Plan {
@@ -148,7 +149,7 @@ export async function plan(q: Query, deps: Dependencies, signal: AbortSignal): P
     .map((_, i) =>
       start + i === row ? marked(origin.line(row), col, symbol, 135) : origin.line(start + i).slice(0, 180),
     );
-  const hints = [...top, ...around].join('\n');
+  const hints = [...top, ...around];
   const proofEligible = mode === 'references' && focus.definition && isUnique(first.occurrences, focus);
   let all: Candidate[] = [];
   const definitions = mode === 'definition';
@@ -192,30 +193,61 @@ export async function plan(q: Query, deps: Dependencies, signal: AbortSignal): P
     }
   };
   consider(origin, first.occurrences, 200);
-  const files = await deps.search.find(q, signal);
-  const ranked = files
-    .map((file) => ({ file, priority: rank(file, focus, q, hints) }))
-    .sort((a, b) => b.priority - a.priority || a.file.localeCompare(b.file));
+  const registration = policy.registrations?.(focus, origin);
+  const [files, related] = await Promise.all([
+    deps.search.find(q, signal, definitions ? policy.definitionPattern?.(symbol) : undefined),
+    registration ? deps.search.find(q, signal, registration.pattern) : [],
+  ]);
   let bytes = 0;
+  const evidence = new Set<string>();
+  const snapshots = new Map<string, Snapshot>();
+  if (registration) {
+    const collect = (snapshot: Snapshot) => {
+      for (const snippet of registration.snippets(snapshot)) {
+        evidence.add(snippet.slice(0, 220));
+        if (evidence.size === 8) break;
+      }
+    };
+    collect(q);
+    // Leave most of the query budget for actual targets. Evidence alone can
+    // influence ranking and the model, but never creates a jump location.
+    for (const path of related.sort().slice(0, Math.min(8, Math.floor(q.maxFiles / 4)))) {
+      if (evidence.size === 8 || bytes >= MAX_SEARCH_BYTES / 8) break;
+      signal.throwIfAborted();
+      const doc = await readSource(path, q, signal).catch(() => undefined);
+      signal.throwIfAborted();
+      if (!doc) continue;
+      bytes += Buffer.byteLength(doc.text);
+      result.scanned++;
+      snapshots.set(path, doc);
+      collect(doc);
+    }
+  }
+  const context = [...hints, ...evidence].join('\n');
+  const ranked = files
+    .map((file) => ({ file, priority: rank(file, focus, q, context) }))
+    .sort((a, b) => b.priority - a.priority || a.file.localeCompare(b.file));
   for (const { file, priority } of ranked) {
     signal.throwIfAborted();
-    if (result.scanned > q.maxFiles || all.length >= MAX_SITES) {
+    if ((result.scanned > q.maxFiles && !snapshots.has(file)) || all.length >= MAX_SITES) {
       result.partial = true;
       break;
     }
-    const snapshot = await readSource(file, q, signal).catch(() => undefined);
+    const snapshot = snapshots.get(file) ?? (await readSource(file, q, signal).catch(() => undefined));
     signal.throwIfAborted();
     if (!snapshot) {
       result.partial = true;
       continue;
     }
-    bytes += Buffer.byteLength(snapshot.text);
+    if (!snapshots.has(file)) {
+      bytes += Buffer.byteLength(snapshot.text);
+      result.scanned++;
+    }
     if (bytes > MAX_SEARCH_BYTES) {
       result.partial = true;
       break;
     }
     const scan = await deps.analyzer.analyze({ ...snapshot, symbol }, signal);
-    result.scanned++;
     if (scan.limited) result.partial = true;
     consider(new Source(snapshot), scan.occurrences, priority);
   }
@@ -245,8 +277,15 @@ export async function plan(q: Query, deps: Dependencies, signal: AbortSignal): P
       target: facts(focus),
       candidates: batch.map((h, i) => [i + 1, h.label, h.snippet, facts(h.occurrence)]),
     };
+    if (evidence.size) payload.evidence = [...evidence];
     const selected = matchRules(payload, rules, { index: row - start, offset: Math.min(col, 135) });
     if (selected.prompt) payload.projectConventions = selected.prompt;
+    if (
+      mode === 'references' &&
+      selected.matches.length &&
+      selected.matches.every((m) => m.profile === 'dataModel')
+    )
+      payload.profile = 'dataModel';
     result.rules += selected.matches.length;
     result.requests.push(payload);
   }
