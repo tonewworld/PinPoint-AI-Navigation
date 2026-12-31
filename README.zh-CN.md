@@ -3,12 +3,15 @@
 </p>
 <h1 align="center">Pinpoint</h1>
 <p align="center">
+  <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/README.md"><strong>English</strong></a> &nbsp;|&nbsp; 简体中文
+</p>
+<p align="center">
   <strong>一个快捷键，在 VS Code 里跳定义、查引用。</strong><br>
   七种语言按需检索，无需常驻语言服务器，也不用预先构建项目索引。
 </p>
 <p align="center">
   <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml"><img src="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml/badge.svg" alt="构建与测试"></a>
-  &nbsp; <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/README.md">English</a> · <a href="#安装">安装</a> · <a href="#从-lua-pinpoint-迁移">从 Lua 版迁移</a> · <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/PRIVACY.md">隐私说明</a>
+  &nbsp; <a href="#安装">安装</a> · <a href="#从-lua-pinpoint-迁移">从 Lua 版迁移</a> · <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/PRIVACY.md">隐私说明</a>
 </p>
 
 [![Lua 跨目录查定义、查找两个调用位置、查看缓存注释。随后在 C# 中区分两个同名 Paint 方法，并复用查找结果。](docs/media/pinpoint-demo.gif)](https://github.com/tonewworld/PinPoint-AI-Navigation/raw/refs/heads/main/docs/media/pinpoint-demo.mp4)

@@ -3,12 +3,15 @@
 </p>
 <h1 align="center">Pinpoint</h1>
 <p align="center">
+  English &nbsp;|&nbsp; <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/README.zh-CN.md"><strong>简体中文</strong></a>
+</p>
+<p align="center">
   <strong>One shortcut for definitions and references in VS Code.</strong><br>
   Jump on demand across seven languages. No background index or resident language server.
 </p>
 <p align="center">
   <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml"><img src="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml/badge.svg" alt="Verify Pinpoint"></a>
-  &nbsp; <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/README.zh-CN.md">简体中文</a> · <a href="#install">Install</a> · <a href="#moving-from-lua-pinpoint">Migrate from Lua</a> · <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/PRIVACY.md">Privacy</a>
+  &nbsp; <a href="#install">Install</a> · <a href="#moving-from-lua-pinpoint">Migrate from Lua</a> · <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/PRIVACY.md">Privacy</a>
 </p>
 
 [![A Lua call jumps to its definition in a second folder, reveals two calls and cached documentation. Pinpoint then selects the correct C# Paint method and reuses the result.](docs/media/pinpoint-demo.gif)](https://github.com/tonewworld/PinPoint-AI-Navigation/raw/refs/heads/main/docs/media/pinpoint-demo.mp4)
