@@ -1,0 +1,747 @@
+{
+  "meta": {
+    "files": 10000,
+    "rounds": 3,
+    "platform": "27.3.0",
+    "arch": "arm64",
+    "pinpoint": "0.2.0",
+    "emmy": "0.9.41",
+    "server": "emmylua_ls 0.25.1",
+    "bytes": 9306624,
+    "lines": 379932
+  },
+  "sessions": [
+    {
+      "kind": "emmy",
+      "vscode": "1.151.1",
+      "samples": {
+        "before": [
+          {
+            "hostBytes": 175490488,
+            "workerBytes": 707151048
+          },
+          {
+            "hostBytes": 175949240,
+            "workerBytes": 707151048
+          },
+          {
+            "hostBytes": 172164536,
+            "workerBytes": 707151048
+          },
+          {
+            "hostBytes": 172213688,
+            "workerBytes": 707151048
+          },
+          {
+            "hostBytes": 172262840,
+            "workerBytes": 707151048
+          }
+        ],
+        "warm": [
+          {
+            "hostBytes": 174720440,
+            "workerBytes": 548553928
+          },
+          {
+            "hostBytes": 174720440,
+            "workerBytes": 548553928
+          },
+          {
+            "hostBytes": 174720440,
+            "workerBytes": 548553928
+          },
+          {
+            "hostBytes": 174720440,
+            "workerBytes": 548553928
+          },
+          {
+            "hostBytes": 174720440,
+            "workerBytes": 548570312
+          }
+        ],
+        "idle": [
+          {
+            "hostBytes": 172295608,
+            "workerBytes": 548586696
+          },
+          {
+            "hostBytes": 172295608,
+            "workerBytes": 548586696
+          },
+          {
+            "hostBytes": 172295608,
+            "workerBytes": 548586696
+          },
+          {
+            "hostBytes": 172295608,
+            "workerBytes": 548586696
+          },
+          {
+            "hostBytes": 172295608,
+            "workerBytes": 548586696
+          }
+        ]
+      },
+      "jumps": [
+        73.21,
+        9.8,
+        10.69,
+        10.04,
+        11.11,
+        6.85,
+        9.29,
+        10.33,
+        10.64,
+        9.53,
+        9.78
+      ]
+    },
+    {
+      "kind": "pinpoint",
+      "vscode": "1.151.1",
+      "samples": {
+        "before": [
+          {
+            "hostBytes": 94471512,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 94635352,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 94635352,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 94635352,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 94635352,
+            "workerBytes": 0
+          }
+        ],
+        "warm": [
+          {
+            "hostBytes": 97650008,
+            "workerBytes": 13353992
+          },
+          {
+            "hostBytes": 97731928,
+            "workerBytes": 13353992
+          },
+          {
+            "hostBytes": 97748312,
+            "workerBytes": 13353992
+          },
+          {
+            "hostBytes": 97764696,
+            "workerBytes": 13353992
+          },
+          {
+            "hostBytes": 97764696,
+            "workerBytes": 13353992
+          }
+        ],
+        "idle": [
+          {
+            "hostBytes": 96175448,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 96339288,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 96339288,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 96339288,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 96568664,
+            "workerBytes": 0
+          }
+        ]
+      },
+      "jumps": [
+        620.67,
+        13.17,
+        15.2,
+        14.17,
+        14.13,
+        20.88,
+        12.22,
+        11.92,
+        8.97,
+        16.12,
+        12.65
+      ],
+      "analyzedFiles": 2
+    },
+    {
+      "kind": "baseline",
+      "vscode": "1.151.1",
+      "samples": {
+        "before": [
+          {
+            "hostBytes": 102335880,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102499720,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102499720,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102499720,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102516104,
+            "workerBytes": 0
+          }
+        ],
+        "warm": [
+          {
+            "hostBytes": 102221192,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102335880,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102335880,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102335880,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102335880,
+            "workerBytes": 0
+          }
+        ],
+        "idle": [
+          {
+            "hostBytes": 102237576,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102303112,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102303112,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102303112,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 102303112,
+            "workerBytes": 0
+          }
+        ]
+      },
+      "jumps": []
+    },
+    {
+      "kind": "pinpoint",
+      "vscode": "1.151.1",
+      "samples": {
+        "before": [
+          {
+            "hostBytes": 94520688,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 94602608,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 94602608,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 94602608,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 94618992,
+            "workerBytes": 0
+          }
+        ],
+        "warm": [
+          {
+            "hostBytes": 97011056,
+            "workerBytes": 13288480
+          },
+          {
+            "hostBytes": 97092976,
+            "workerBytes": 13288480
+          },
+          {
+            "hostBytes": 97092976,
+            "workerBytes": 13288480
+          },
+          {
+            "hostBytes": 95602032,
+            "workerBytes": 13288480
+          },
+          {
+            "hostBytes": 95602032,
+            "workerBytes": 13288480
+          }
+        ],
+        "idle": [
+          {
+            "hostBytes": 95602032,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95765872,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95765872,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95765872,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95765872,
+            "workerBytes": 0
+          }
+        ]
+      },
+      "jumps": [
+        1371.53,
+        15.8,
+        14.45,
+        10.9,
+        12.67,
+        9.09,
+        11.74,
+        10.09,
+        10.71,
+        10.39,
+        17.82
+      ],
+      "analyzedFiles": 2
+    },
+    {
+      "kind": "baseline",
+      "vscode": "1.151.1",
+      "samples": {
+        "before": [
+          {
+            "hostBytes": 95749488,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95913328,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95683952,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95683952,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95700336,
+            "workerBytes": 0
+          }
+        ],
+        "warm": [
+          {
+            "hostBytes": 96191856,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 96191856,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 96191856,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 96191856,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95634800,
+            "workerBytes": 0
+          }
+        ],
+        "idle": [
+          {
+            "hostBytes": 95585648,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95749488,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95749488,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95749488,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 95749488,
+            "workerBytes": 0
+          }
+        ]
+      },
+      "jumps": []
+    },
+    {
+      "kind": "emmy",
+      "vscode": "1.151.1",
+      "samples": {
+        "before": [
+          {
+            "hostBytes": 172950944,
+            "workerBytes": 716801248
+          },
+          {
+            "hostBytes": 172967328,
+            "workerBytes": 716801248
+          },
+          {
+            "hostBytes": 172967328,
+            "workerBytes": 716801248
+          },
+          {
+            "hostBytes": 172967328,
+            "workerBytes": 716801248
+          },
+          {
+            "hostBytes": 173049248,
+            "workerBytes": 716801248
+          }
+        ],
+        "warm": [
+          {
+            "hostBytes": 174081440,
+            "workerBytes": 713999584
+          },
+          {
+            "hostBytes": 174081440,
+            "workerBytes": 713999584
+          },
+          {
+            "hostBytes": 174081440,
+            "workerBytes": 713999584
+          },
+          {
+            "hostBytes": 174081440,
+            "workerBytes": 713999584
+          },
+          {
+            "hostBytes": 174081440,
+            "workerBytes": 713999584
+          }
+        ],
+        "idle": [
+          {
+            "hostBytes": 170050976,
+            "workerBytes": 713999584
+          },
+          {
+            "hostBytes": 170050976,
+            "workerBytes": 713999584
+          },
+          {
+            "hostBytes": 170050976,
+            "workerBytes": 713999584
+          },
+          {
+            "hostBytes": 170050976,
+            "workerBytes": 713999584
+          },
+          {
+            "hostBytes": 170050976,
+            "workerBytes": 713999584
+          }
+        ]
+      },
+      "jumps": [
+        192.1,
+        9.06,
+        9.83,
+        8.45,
+        10,
+        8.03,
+        8.22,
+        7.68,
+        8.25,
+        7.3,
+        7.05
+      ]
+    },
+    {
+      "kind": "baseline",
+      "vscode": "1.151.1",
+      "samples": {
+        "before": [
+          {
+            "hostBytes": 113558968,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 113591736,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 113608120,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 113640888,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 113690040,
+            "workerBytes": 0
+          }
+        ],
+        "warm": [
+          {
+            "hostBytes": 115066296,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 115099064,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 115131832,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 115164600,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 115180984,
+            "workerBytes": 0
+          }
+        ],
+        "idle": [
+          {
+            "hostBytes": 106235320,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 106268088,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 106268088,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 106268088,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 106268088,
+            "workerBytes": 0
+          }
+        ]
+      },
+      "jumps": []
+    },
+    {
+      "kind": "emmy",
+      "vscode": "1.151.1",
+      "samples": {
+        "before": [
+          {
+            "hostBytes": 185746896,
+            "workerBytes": 715670728
+          },
+          {
+            "hostBytes": 185746896,
+            "workerBytes": 715670728
+          },
+          {
+            "hostBytes": 185746896,
+            "workerBytes": 715670728
+          },
+          {
+            "hostBytes": 185746896,
+            "workerBytes": 715670728
+          },
+          {
+            "hostBytes": 185746896,
+            "workerBytes": 715670728
+          }
+        ],
+        "warm": [
+          {
+            "hostBytes": 186353104,
+            "workerBytes": 715097288
+          },
+          {
+            "hostBytes": 186353104,
+            "workerBytes": 715097288
+          },
+          {
+            "hostBytes": 186353104,
+            "workerBytes": 715146440
+          },
+          {
+            "hostBytes": 186353104,
+            "workerBytes": 715146440
+          },
+          {
+            "hostBytes": 186353104,
+            "workerBytes": 715146440
+          }
+        ],
+        "idle": [
+          {
+            "hostBytes": 166462928,
+            "workerBytes": 715146440
+          },
+          {
+            "hostBytes": 166462928,
+            "workerBytes": 715146440
+          },
+          {
+            "hostBytes": 166462928,
+            "workerBytes": 715146440
+          },
+          {
+            "hostBytes": 166462928,
+            "workerBytes": 715146440
+          },
+          {
+            "hostBytes": 166200784,
+            "workerBytes": 715146440
+          }
+        ]
+      },
+      "jumps": [
+        96.07,
+        8.17,
+        8.95,
+        9,
+        7.98,
+        6.54,
+        6.14,
+        5.74,
+        7.32,
+        8.45,
+        8.56
+      ]
+    },
+    {
+      "kind": "pinpoint",
+      "vscode": "1.151.1",
+      "samples": {
+        "before": [
+          {
+            "hostBytes": 115934624,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 115934624,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 115934624,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 115934624,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 115951008,
+            "workerBytes": 0
+          }
+        ],
+        "warm": [
+          {
+            "hostBytes": 116917664,
+            "workerBytes": 13255688
+          },
+          {
+            "hostBytes": 116917664,
+            "workerBytes": 13255688
+          },
+          {
+            "hostBytes": 116917664,
+            "workerBytes": 13255688
+          },
+          {
+            "hostBytes": 116917664,
+            "workerBytes": 13255688
+          },
+          {
+            "hostBytes": 116917664,
+            "workerBytes": 13255688
+          }
+        ],
+        "idle": [
+          {
+            "hostBytes": 108938656,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 108971424,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 108987808,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 109020576,
+            "workerBytes": 0
+          },
+          {
+            "hostBytes": 109036960,
+            "workerBytes": 0
+          }
+        ]
+      },
+      "jumps": [
+        340.41,
+        10.37,
+        8.13,
+        8.7,
+        18.15,
+        6.3,
+        6.52,
+        11.62,
+        15.45,
+        16.59,
+        20.34
+      ],
+      "analyzedFiles": 2
+    }
+  ]
+}

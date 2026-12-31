@@ -7,12 +7,16 @@
 </p>
 <p align="center">
   <strong>One shortcut for definitions and references in VS Code.</strong><br>
-  Jump on demand across seven languages. No background index or resident language server.
+  Seven languages, no background index. The parser exits after 15 seconds of inactivity.
 </p>
 <p align="center">
   <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml"><img src="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml/badge.svg" alt="Verify Pinpoint"></a>
-  &nbsp; <a href="#install">Install</a> · <a href="#moving-from-lua-pinpoint">Migrate from Lua</a> · <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/PRIVACY.md">Privacy</a>
+  &nbsp; <a href="#install">Install</a> · <a href="#moving-from-lua-pinpoint">Migration</a> · <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/PRIVACY.md">Privacy</a>
 </p>
+
+[![Idle footprint on 10,000 Lua files. Pinpoint 91.9 MiB, EmmyLua 840.8 MiB. Pinpoint used 89% less.](docs/media/lua-memory-en.png)](#lua-benchmarks)
+
+Twenty seconds after the last jump, Pinpoint used **749 MiB less** than [EmmyLua](https://github.com/EmmyLua/VSCode-EmmyLua) in a workspace of 10,000 generated Lua files. Both totals include the VS Code extension host and its language process. EmmyLua was faster on the first jump after indexing. Pinpoint took **12.4 ms** on repeat jumps (median). [See the measurements](#lua-benchmarks)
 
 [![A Lua call jumps to its definition in a second folder, reveals two calls and cached documentation. Pinpoint then selects the correct C# Paint method and reuses the result.](docs/media/pinpoint-demo.gif)](https://github.com/tonewworld/PinPoint-AI-Navigation/raw/refs/heads/main/docs/media/pinpoint-demo.mp4)
 
@@ -22,7 +26,9 @@
 
 Put the cursor on a call and press <kbd>⌘</kbd> <kbd>Enter</kbd> on macOS or <kbd>Ctrl</kbd> <kbd>Enter</kbd> on Windows and Linux. Press it again on the declaration to see who calls it. Click a reference to preview it, or double-click to open it.
 
-Pinpoint resolves local bindings and proven links on your machine. For ambiguous matches, a model can choose from numbered candidates after you approve the request. Hovering over a cached symbol shows the signature and nearby comments without starting a search.
+- **Local variables and clear bindings resolve on your machine.** They need no model request or project index.
+- **Project rules explain your framework.** If two methods share a name, Pinpoint can include a matching rule about an injected service or event handler. After your approval, the model chooses from numbered locations found locally.
+- **Repeat jumps reuse verified results.** Hover over a cached symbol to see its signature and nearby comments without another search or model call.
 
 **Lua · Python · C# · JavaScript · TypeScript · C · C++** &nbsp; Includes JSX and TSX. Keep your existing tools for syntax highlighting, completion, refactoring and debugging.
 
@@ -46,6 +52,8 @@ def increment(count):
 ```
 
 ## Moving from Lua Pinpoint
+
+Lua navigation is built in. New users need only Pinpoint. If you already use Lua Pinpoint, keep your existing settings during migration.
 
 1. In your usual workspace, run **Pinpoint: Import Lua Pinpoint Settings**. Review the destinations and confirm. You can run it again without duplicating the rules.
 2. Disable the older extension and reload the window. While both are enabled, Lua Pinpoint handles Lua by default.
@@ -112,7 +120,26 @@ For Lua model-method references, set `"profile": "dataModel"` on a matching rule
 
 </details>
 
-## Verification
+## Lua benchmarks
+
+Pinpoint is designed for large projects where you spend more time reading code than navigating it. For this jump from `Main.lua` to `blendSwatch` in `Palette.lua`, Pinpoint searched the workspace with ripgrep and parsed only the caller and the definition file. All ten repeat jumps per run hit the memory cache. No model was needed.
+
+| 10,000 Lua files | Pinpoint 0.2.0 | EmmyLua 0.9.41 |
+| --- | ---: | ---: |
+| File open, before navigation | **90.3 MiB** | 848.5 MiB |
+| About 1 second after the last jump | **106.0 MiB** | 846.9 MiB |
+| After 20 seconds idle | **91.9 MiB** | 840.8 MiB |
+| Idle parser or server alone (included above) | **Exited** | 680.9 MiB |
+| First cross-file jump after startup | 620.7 ms | **96.1 ms** |
+| Repeat jump from the same location | 12.4 ms | **8.5 ms** |
+
+**Which should I use?** EmmyLua includes completion, live diagnostics and debugging. Its up-front analysis makes the first jump faster in this example. Pinpoint focuses on navigation. Ambiguous calls may need an approved model request, which adds latency. If you enable both extensions, EmmyLua’s language server will still use memory.
+
+We ran three fresh sessions per setup on an Apple M2 with 8 GB of RAM and VS Code 1.151.1. The table shows median values. We measured the extension host and its parser or language server, including compressed pages. Editor windows and other processes are excluded. The control host alone varied from 91.3 to 101.3 MiB at idle. The totals include this baseline, which varies across sessions. Results depend on the project and language.
+
+[All measurements, raw samples and reproduction steps](docs/VALIDATION.md#lua-navigation-in-vs-code)
+
+## Model checks
 
 On the [seven public examples](test/examples.cjs), a Magpie Flash run matched **14 of 14** expected definitions and complete reference sets. The [six Lua convention cases](scripts/benchmark-lua.mjs) also matched the expected selections. These are small regression cases. The timings in the demo come from one edited recording using sample projects. Check [how to reproduce the results](docs/VALIDATION.md) before drawing conclusions about your codebase.
 

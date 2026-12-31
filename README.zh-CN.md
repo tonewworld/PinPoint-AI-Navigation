@@ -7,12 +7,16 @@
 </p>
 <p align="center">
   <strong>一个快捷键，在 VS Code 里跳定义、查引用。</strong><br>
-  七种语言按需检索，无需常驻语言服务器，也不用预先构建项目索引。
+  七种语言，按需检索，无需预建项目索引。
 </p>
 <p align="center">
   <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml"><img src="https://github.com/tonewworld/PinPoint-AI-Navigation/actions/workflows/ci.yml/badge.svg" alt="构建与测试"></a>
-  &nbsp; <a href="#安装">安装</a> · <a href="#从-lua-pinpoint-迁移">从 Lua 版迁移</a> · <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/PRIVACY.md">隐私说明</a>
+  &nbsp; <a href="#安装">安装</a> · <a href="#从-lua-pinpoint-迁移">Lua 迁移</a> · <a href="https://github.com/tonewworld/PinPoint-AI-Navigation/blob/main/PRIVACY.md">隐私说明</a>
 </p>
+
+[![10,000 个 Lua 文件，跳转后空闲 20 秒。Pinpoint 组占用 91.9 MiB，EmmyLua 组占用 840.8 MiB，降低 89%。](docs/media/lua-memory-zh-CN.png)](#lua-实测对比)
+
+解析进程空闲 15 秒后退出。在含 10,000 个 Lua 文件的模拟工程里，跳转后静置 20 秒，Pinpoint 组比 [EmmyLua](https://github.com/EmmyLua/VSCode-EmmyLua) 组**少占约 749 MiB**。两组都计入扩展宿主和语言进程。EmmyLua 建好索引后首次跳转更快。Pinpoint 重复跳到同一处的中位耗时为 **12.4 ms**。[查看测试条件和完整结果](#lua-实测对比)
 
 [![Lua 跨目录查定义、查找两个调用位置、查看缓存注释。随后在 C# 中区分两个同名 Paint 方法，并复用查找结果。](docs/media/pinpoint-demo.gif)](https://github.com/tonewworld/PinPoint-AI-Navigation/raw/refs/heads/main/docs/media/pinpoint-demo.mp4)
 
@@ -22,7 +26,9 @@
 
 在调用处按 <kbd>⌘</kbd> <kbd>Enter</kbd> 跳到定义，在声明处再按一次就能看到谁调用了它。Windows 和 Linux 使用 <kbd>Ctrl</kbd> <kbd>Enter</kbd>。在引用列表中单击预览，双击或按回车打开目标。
 
-局部变量、参数和有明确绑定的调用在本机解析。遇到同名候选时，经你授权，模型会从本地找到的编号里选择。把鼠标移到已有缓存的符号上即可查看签名和注释，悬停不会触发搜索或模型请求。
+- **本机能确定的位置，直接跳转。** 查局部变量、参数和绑定明确的调用，不必等模型返回结果。
+- **同名方法难区分时，按需提供项目规则。** 例如，你可以说明框架怎样注入服务或分发事件。经你授权后，模型结合命中的规则，从本地找到的候选位置中选择。
+- **重复跳转复用已验证的结果。** 把鼠标移到已缓存的符号上即可查看签名和注释，悬停不会触发检索或模型请求。
 
 **Lua · Python · C# · JavaScript · TypeScript · C · C++** &nbsp; 也支持 JSX 和 TSX。高亮、补全、调试和重构继续使用你已有的工具。
 
@@ -46,6 +52,8 @@ def increment(count):
 ```
 
 ## 从 Lua Pinpoint 迁移
+
+Pinpoint 已内置 Lua 导航。新用户只需安装 Pinpoint，旧版用户可以保留原有设置并按以下步骤迁移。
 
 1. 打开常用工作区，在命令面板运行 **Pinpoint：导入 Lua Pinpoint 设置**，核对设置的写入位置并确认。重复导入不会复制相同规则。
 2. 禁用旧扩展，重载窗口。两版同时启用时，默认由 Lua Pinpoint 处理 Lua。
@@ -112,7 +120,26 @@ def increment(count):
 
 </details>
 
-## 验证结果
+## Lua 实测对比
+
+如果你主要读代码，偶尔查定义和引用，Pinpoint 可以省去常驻的项目索引。这次从 `Main.lua` 跳到 `Palette.lua` 中的 `blendSwatch`，Pinpoint 用 ripgrep 检索工作区，只解析了调用和定义所在的两个文件。每轮后续 10 次跳转全部命中内存缓存，没有调用模型。
+
+| 10,000 个 Lua 文件 | Pinpoint 0.2.0 | EmmyLua 0.9.41 |
+| --- | ---: | ---: |
+| 打开文件，尚未跳转 | **90.3 MiB** | 848.5 MiB |
+| 连续跳转结束约 1 秒后 | **106.0 MiB** | 846.9 MiB |
+| 空闲约 20 秒后 | **91.9 MiB** | 840.8 MiB |
+| 其中，解析进程或语言服务器 | **已退出** | 680.9 MiB |
+| 首次跨文件跳转 | 620.7 ms | **96.1 ms** |
+| 同一位置重复跳转 | 12.4 ms | **8.5 ms** |
+
+**怎么选？** 如果你依赖自动补全、实时诊断或调试，EmmyLua 提供这些功能，还能提前分析项目来加快首次跳转。Pinpoint 专注于导航，遇到同名候选时可经授权交给模型判断，等待时间另计。两个扩展同时运行时，EmmyLua 的语言服务器仍会占用内存。
+
+测试使用 Apple M2、8 GB 内存和 VS Code 1.151.1。每组独立启动 3 次，表中取中位数。未加载这两款扩展时，空白对照宿主的空闲占用在 91.3 到 101.3 MiB 之间波动。表中内存计入宿主与语言进程，包括压缩页，未扣除对照值。编辑器窗口和其他进程未计入。实际结果会随项目和语言变化。
+
+[完整数据、原始采样与复现步骤](docs/VALIDATION.md#lua-navigation-in-vs-code)
+
+## 模型验证
 
 在[七组公开样例](test/examples.cjs)上，一轮 Magpie Flash 测试的 **14 个查询全部命中**，每种语言各检查一次定义和一次完整引用集合。另外[六项 Lua 语义测试](scripts/benchmark-lua.mjs)也选中了预期位置。这些样例用于开发回归。演示使用独立的示例项目，片中耗时取自一次实测，画面经过剪辑。实际准确率和速度取决于代码与模型。详见[复现方法](docs/VALIDATION.md)。
 

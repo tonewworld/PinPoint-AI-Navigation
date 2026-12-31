@@ -33,7 +33,7 @@ for stage in first second; do
   # Launch Services keeps the new instance in the background. VS Code's
   # hidden-window flag only works together with extensionTestsPath.
   /usr/bin/open -n -g -j -W -a "$app" --env "PINPOINT_STAGE=$stage" \
-    --stdout "$work/$stage.log" --stderr "$work/$stage.err" --args --hidden-window \
+    --stdout "$work/$stage.log" --stderr "$work/$stage.err" --args --hidden-window --use-inmemory-secretstorage \
     --user-data-dir="$work/user" --extensions-dir="$work/extensions" \
     --disable-extensions --disable-workspace-trust --skip-welcome --skip-release-notes --disable-updates \
     --extensionDevelopmentPath="${PINPOINT_EXTENSION:-$PWD}" --extensionTestsPath="$PWD/test/smoke-vscode.cjs" "$work/test.code-workspace"
